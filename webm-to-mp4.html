@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEBM to MP4 Converter — Free, Fast &amp; Private | FastConvert</title>
+    <meta name="description" content="Convert WEBM videos to MP4 online for free directly in your browser. Choose 480p, 720p, or 1080p quality with zero server uploads.">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+</head>
+<body data-default-src="webm" data-default-target="mp4">
+    <div class="bg-glow"></div>
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo"><span class="logo-icon">⚡</span><span class="logo-text">Fast<span>Convert</span></span></a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 TR</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 100% Client-Side</span>
+            </div>
+        </div>
+    </header>
+    <main class="container">
+        <div class="ad-slot">Ad Space (728x90)</div>
+        <section class="hero">
+            <h1>WEBM to <span class="gradient-text">MP4</span> Converter</h1>
+            <p>Convert WEBM videos to universally compatible MP4 format right inside your browser — no uploads, no watermarks.</p>
+        </section>
+        <div class="converter-shell">
+            <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" accept=".webm,video/webm" hidden>
+                <div class="drop-circle">🎬</div>
+                <h2 data-i18n="dropTitle">Drop your WEBM file here or click to browse</h2>
+                <p data-i18n="dropSub">100% private local processing — no server uploads</p>
+                <button type="button" class="btn-browse" data-i18n="btnBrowse">Choose File</button>
+            </div>
+            <div class="warn-box" id="sizeWarnBox" style="display:none;"></div>
+            <div class="warn-box" id="fontWarnBox" style="display:none;"></div>
+            <div class="file-row" id="fileRow" style="display:none;">
+                <div class="file-meta">
+                    <div class="file-badge" id="srcExtBadge">WEBM</div>
+                    <div class="file-details"><div class="file-name" id="fileName"></div><div class="file-size" id="fileSize"></div></div>
+                </div>
+                <div class="convert-actions">
+                    <span class="convert-label" data-i18n="targetLabel">To:</span>
+                    <div class="picker-wrapper" id="pickerWrapper">
+                        <button type="button" class="picker-trigger" id="pickerTrigger" onclick="toggleFormatMenu(event)">
+                            <span id="selectedFormatLabel">MP4</span><span class="chevron">▾</span>
+                        </button>
+                        <div class="format-popover" id="formatPopover">
+                            <div class="popover-search"><input type="text" id="formatSearch" placeholder="🔍 Search format..." oninput="filterFormats()"></div>
+                            <div class="popover-body"><div class="popover-cats" id="popoverCats"></div><div class="popover-grid" id="popoverGrid"></div></div>
+                        </div>
+                    </div>
+                    <div class="quality-wrap" id="qualityWrap" style="display:none;">
+                        <select id="videoQuality" onchange="onQualityChange()">
+                            <option value="orig" data-i18n="qOrig">Original Quality</option>
+                            <option value="480">480p (Fast)</option>
+                            <option value="720">720p (HD)</option>
+                            <option value="1080">1080p (Full HD ★)</option>
+                        </select>
+                    </div>
+                    <button type="button" class="btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="btnConvert">🔄 Convert</button>
+                    <button type="button" class="btn-icon-close" onclick="resetTool()">✕</button>
+                </div>
+            </div>
+            <div class="progress-wrap" id="progressArea" style="display:none;">
+                <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                <div class="status-line"><span id="statusText"></span><span id="statusPct">0%</span></div>
+            </div>
+            <div class="result-wrap" id="resultArea" style="display:none;">
+                <div class="result-info"><span class="success-dot">✓</span><span data-i18n="doneMsg">Conversion completed successfully!</span></div>
+                <div class="result-buttons"><a id="downloadLink" class="btn-download" download data-i18n="btnDownload">⬇️ Download File</a><button type="button" class="btn-secondary" onclick="resetTool()" data-i18n="btnNew">Convert Another</button></div>
+            </div>
+        </div>
+    </main>
+    <div class="modal-backdrop" id="hdModal" style="display:none;">
+        <div class="modal-box">
+            <h3 data-i18n="hdTitle">⭐ Unlock 1080p Full HD</h3>
+            <p data-i18n="hdSub">Thanks for supporting FastConvert! 1080p export will unlock automatically after the short countdown.</p>
+            <div class="ad-slot modal-ad">Sponsor / Rewarded Support Area</div>
+            <div class="countdown-circle" id="hdCountdown">5</div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="cancel1080p()" data-i18n="btnCancel">Cancel</button>
+                <button type="button" class="btn-convert" id="hdUnlockBtn" disabled onclick="confirm1080p()" data-i18n="btnWait">Please wait...</button>
+            </div>
+        </div>
+    </div>
+    <footer><p data-i18n="footerText">© 2026 FastConvert — 100% browser-based processing.</p></footer>
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FastConvert | All-in-One Converter, PDF, Image &amp; Dev Tools</title>
+    <meta name="description" content="Convert and compress videos for Discord/WhatsApp (10MB/25MB), merge or split PDFs, resize &amp; compress images, format JSON/SQL, Base64, Word Counter, Color Converter &amp; QR codes 100% locally.">
+
+    <!-- Favicon (Ekstra dosya gerektirmez) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+    <!-- Open Graph (Discord / WhatsApp / Twitter önizleme) -->
+    <meta property="og:title" content="FastConvert — All-in-One Browser Toolset">
+    <meta property="og:description" content="Free, 100% client-side tools: Video compressor (Discord 10MB), PDF Merge/Split, Image Resizer &amp; Compressor, QR Generator, JSON/SQL, Base64 &amp; more.">
+    <meta property="og:type" content="website">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="FastConvert — All-in-One Browser Toolset">
+    <meta name="twitter:description" content="Convert, compress, resize &amp; dev tools 100% locally in your browser. Zero uploads.">
+
+    <link rel="stylesheet" href="style.css">
+    <!-- Video & Audio -->
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+    <!-- PDF Okuma / Birleştirme-Bölme / Oluşturma -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- Office & QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body data-default-src="" data-default-target="">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 TR</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 100% Client-Side</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Free Forever</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading" data-i18n-html="heroTitle">All-in-One <span class="gradient-text">Browser Toolset</span></h1>
+                <p id="pageSub" data-i18n="heroSub">Convert, compress for Discord/WhatsApp, merge PDFs, resize images &amp; dev tools — zero uploads.</p>
+            </section>
+
+            <!-- AÇIK VE NET ANA SEKME ÇUBUĞU -->
+            <nav class="main-tabs">
+                <button type="button" class="m-tab active" onclick="switchMainTab('tab-convert', this)" data-i18n="tabConvert">🔄 Convert &amp; Compress</button>
+                <button type="button" class="m-tab" onclick="switchMainTab('tab-pdf', this)" data-i18n="tabPdf">📑 PDF Merge &amp; Split</button>
+                <button type="button" class="m-tab" onclick="switchMainTab('tab-resize', this)" data-i18n="tabResize">🖼️ Image Resizer</button>
+                <button type="button" class="m-tab" onclick="switchMainTab('tab-dev', this)" data-i18n="tabDev">🛠️ Dev &amp; Daily Tools</button>
+            </nav>
+
+            <!-- SEKME 1: DÖNÜŞTÜR & HEDEF BOYUT SIKIŞTIR -->
+            <section id="tab-convert" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" hidden>
+                        <div class="drop-circle">📂</div>
+                        <h2 data-i18n="dropTitle">Drop your file here or click to browse</h2>
+                        <p data-i18n="dropSub">Video, audio, image, PDF, Word, PowerPoint, Excel, SRT/VTT</p>
+                        <button type="button" class="btn-browse" data-i18n="btnBrowse">Choose File</button>
+                    </div>
+
+                    <div class="warn-box" id="sizeWarnBox" style="display:none;"></div>
+                    <div class="warn-box" id="fontWarnBox" style="display:none;"></div>
+
+                    <div class="file-row" id="fileRow" style="display:none;">
+                        <div class="file-meta">
+                            <div class="file-badge" id="srcExtBadge">MP4</div>
+                            <div class="file-details">
+                                <div class="file-name" id="fileName">file.mp4</div>
+                                <div class="file-size" id="fileSize">0.00 MB</div>
+                            </div>
+                        </div>
+
+                        <div class="convert-actions">
+                            <span class="convert-label" data-i18n="targetLabel">To:</span>
+                            <div class="picker-wrapper" id="pickerWrapper">
+                                <button type="button" class="picker-trigger" id="pickerTrigger" onclick="toggleFormatMenu(event)">
+                                    <span id="selectedFormatLabel">MP4</span><span class="chevron">▾</span>
+                                </button>
+                                <div class="format-popover" id="formatPopover">
+                                    <div class="popover-search">
+                                        <input type="text" id="formatSearch" placeholder="🔍 Search format..." oninput="filterFormats()">
+                                    </div>
+                                    <div class="popover-body">
+                                        <div class="popover-cats" id="popoverCats"></div>
+                                        <div class="popover-grid" id="popoverGrid"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="btnConvert">🔄 Convert</button>
+                            <button type="button" class="btn-icon-close" onclick="resetTool()">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="video-tools" id="videoTools" style="display:none;">
+                        <div class="vt-item">
+                            <label data-i18n="lblTargetSize">Target Size (Discord/WA)</label>
+                            <select id="targetSizeMB">
+                                <option value="none" data-i18n="tsNone">No Limit (Auto)</option>
+                                <option value="9.5">Under 10 MB (Discord Free)</option>
+                                <option value="15">Under 16 MB (WhatsApp)</option>
+                                <option value="24">Under 25 MB (Discord/Mail)</option>
+                            </select>
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblQuality">Resolution</label>
+                            <select id="videoQuality" onchange="onQualityChange()">
+                                <option value="orig" data-i18n="qOrig">Original</option>
+                                <option value="480">480p (Fast)</option>
+                                <option value="720">720p (HD)</option>
+                                <option value="1080">1080p (Full HD ★)</option>
+                            </select>
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblStart">Trim Start (sec)</label>
+                            <input type="number" id="trimStart" min="0" placeholder="0">
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblEnd">Trim End (sec)</label>
+                            <input type="number" id="trimEnd" min="0" placeholder="Full">
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap" id="progressArea" style="display:none;">
+                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                        <div class="status-line"><span id="statusText">Preparing...</span><span id="statusPct">0%</span></div>
+                    </div>
+
+                    <div class="result-wrap" id="resultArea" style="display:none;">
+                        <div class="result-info"><span class="success-dot">✓</span><span id="doneText" data-i18n="doneMsg">Conversion completed!</span></div>
+                        <div class="result-buttons">
+                            <a id="downloadLink" class="btn-download" download data-i18n="btnDownload">⬇️ Download</a>
+                            <button type="button" class="btn-share" onclick="shareSite()" data-i18n="btnShare">🔗 Share</button>
+                            <button type="button" class="btn-secondary" onclick="resetTool()" data-i18n="btnNew">New File</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 2: PDF BİRLEŞTİR & BÖL -->
+            <section id="tab-pdf" class="tab-panel">
+                <div class="converter-shell tool-grid-2">
+                    <div class="sub-card">
+                        <h3 data-i18n="pdfMergeTitle">📑 Merge PDFs</h3>
+                        <p class="helper-text" data-i18n="pdfMergeDesc">Select 2 or more PDF files to combine them into a single PDF document.</p>
+                        <input type="file" id="mergePdfInput" accept="application/pdf" multiple class="styled-input">
+                        <button type="button" class="btn-convert full" onclick="mergePDFs()" data-i18n="btnMergePdf">Merge &amp; Download PDF</button>
+                        <div class="mini-status" id="mergeStatus"></div>
+                    </div>
+                    <div class="sub-card">
+                        <h3 data-i18n="pdfSplitTitle">✂️ Split / Extract Pages</h3>
+                        <p class="helper-text" data-i18n="pdfSplitDesc">Upload one PDF and type the pages you want (example: <code>1-3</code> or <code>1,3,5</code>).</p>
+                        <input type="file" id="splitPdfInput" accept="application/pdf" class="styled-input">
+                        <input type="text" id="splitRange" class="styled-input" placeholder="Pages (e.g. 1-2 or 1,3)">
+                        <button type="button" class="btn-convert full" onclick="splitPDF()" data-i18n="btnSplitPdf">Extract &amp; Download PDF</button>
+                        <div class="mini-status" id="splitStatus"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 3: GÖRSEL BOYUTLANDIRICI & SIKIŞTIRICI -->
+            <section id="tab-resize" class="tab-panel">
+                <div class="converter-shell">
+                    <div class="sub-card" style="margin-bottom:16px;">
+                        <h3 data-i18n="resizeTitle">🖼️ Image Resizer &amp; Social Media Presets</h3>
+                        <p class="helper-text" data-i18n="resizeDesc">Upload an image, click a one-tap preset (YouTube, Instagram, Avatar) or enter custom pixels.</p>
+                        <input type="file" id="resizeInput" accept="image/*" class="styled-input" style="margin-bottom:12px;">
+
+                        <div class="preset-row">
+                            <button type="button" class="preset-btn" onclick="applyPreset(1280,720)">📺 YouTube Thumbnail (1280×720)</button>
+                            <button type="button" class="preset-btn" onclick="applyPreset(2560,1440)">🎨 YouTube Banner (2560×1440)</button>
+                            <button type="button" class="preset-btn" onclick="applyPreset(1080,1080)">📸 Instagram Post (1080×1080)</button>
+                            <button type="button" class="preset-btn" onclick="applyPreset(512,512)">👤 1:1 Avatar (512×512)</button>
+                        </div>
+
+                        <div class="video-tools" style="display:grid; margin-top:12px;">
+                            <div class="vt-item">
+                                <label data-i18n="lblWidth">Width (px)</label>
+                                <input type="number" id="resizeW" value="1280" min="16">
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblHeight">Height (px)</label>
+                                <input type="number" id="resizeH" value="720" min="16">
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblFormat">Output Format</label>
+                                <select id="resizeFmt">
+                                    <option value="image/png">PNG</option>
+                                    <option value="image/jpeg">JPG</option>
+                                    <option value="image/webp">WEBP</option>
+                                </select>
+                            </div>
+                            <div class="vt-item" style="display:flex; align-items:end;">
+                                <button type="button" class="btn-convert full" onclick="resizeImageNow()" data-i18n="btnResizeGo">Resize &amp; Download</button>
+                            </div>
+                        </div>
+                        <div class="mini-status" id="resizeStatus"></div>
+                    </div>
+
+                    <!-- YENİ: GÖRSEL SIKIŞTIRICI (IMAGE COMPRESSOR) -->
+                    <div class="sub-card" id="imgCompressCard">
+                        <h3 data-i18n="compTitle">🗜️ Image Compressor (Reduce File Size)</h3>
+                        <p class="helper-text" data-i18n="compDesc">Keep original dimensions and shrink MB/KB size by adjusting quality. WEBP &amp; JPG give the smallest size.</p>
+                        <input type="file" id="compressInput" accept="image/*" class="styled-input" style="margin-bottom:10px;">
+                        <div class="video-tools" style="display:grid;">
+                            <div class="vt-item">
+                                <label><span data-i18n="lblQualityPct">Quality</span>: <strong id="compQualityVal">70%</strong></label>
+                                <input type="range" id="compQuality" min="10" max="95" value="70" oninput="document.getElementById('compQualityVal').innerText=this.value+'%'" style="width:100%; margin-top:6px;">
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblFormat">Output Format</label>
+                                <select id="compFmt">
+                                    <option value="image/webp">WEBP (Smallest)</option>
+                                    <option value="image/jpeg">JPG</option>
+                                </select>
+                            </div>
+                            <div class="vt-item" style="display:flex; align-items:end;">
+                                <button type="button" class="btn-convert full" onclick="compressImageNow()" data-i18n="btnCompressGo">Compress &amp; Download</button>
+                            </div>
+                        </div>
+                        <div class="mini-status" id="compressStatus"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SEKME 4: GELİŞTİRİCİ & GÜNLÜK ARAÇLAR -->
+            <section id="tab-dev" class="tab-panel">
+                <div class="converter-shell">
+                    <!-- JSON & SQL + BASE64 / URL -->
+                    <div class="sub-card" style="margin-bottom:16px;">
+                        <h3 data-i18n="devJsonTitle">🧩 JSON, SQL, Base64 &amp; URL Tool</h3>
+                        <p class="helper-text" data-i18n="devJsonDesc">Format JSON/SQL, encode/decode Base64 or URLs, and copy in one click.</p>
+                        <textarea id="devCodeInput" rows="5" class="styled-input" placeholder='{"app":"FastConvert","mode":"local"}'></textarea>
+                        <div class="preset-row" style="margin-top:8px;">
+                            <button type="button" class="preset-btn" onclick="formatJSON()">Format JSON</button>
+                            <button type="button" class="preset-btn" onclick="minifyJSON()">Minify JSON</button>
+                            <button type="button" class="preset-btn" onclick="formatSQL()">Format SQL</button>
+                            <button type="button" class="preset-btn" onclick="base64Encode()">Base64 Encode</button>
+                            <button type="button" class="preset-btn" onclick="base64Decode()">Base64 Decode</button>
+                            <button type="button" class="preset-btn" onclick="urlEncode()">URL Encode</button>
+                            <button type="button" class="preset-btn" onclick="urlDecode()">URL Decode</button>
+                            <button type="button" class="preset-btn" onclick="copyDevCode()">📋 Copy</button>
+                        </div>
+                        <div class="mini-status" id="devCodeStatus"></div>
+                    </div>
+
+                    <!-- YENİ: KELİME, KARAKTER & SATIR SAYACI + HARF ÇEVİRİCİ -->
+                    <div class="sub-card" id="wordCounterCard" style="margin-bottom:16px;">
+                        <h3 data-i18n="wcTitle">📝 Word, Character &amp; Case Converter</h3>
+                        <p class="helper-text" data-i18n="wcDesc">Paste text to count words, characters, lines, and reading time instantly.</p>
+                        <textarea id="wcInput" rows="4" class="styled-input" placeholder="Type or paste your text here..." oninput="updateWordCount()"></textarea>
+                        <div class="preset-row" style="margin-top:8px;">
+                            <button type="button" class="preset-btn" onclick="transformCase('upper')">UPPERCASE</button>
+                            <button type="button" class="preset-btn" onclick="transformCase('lower')">lowercase</button>
+                            <button type="button" class="preset-btn" onclick="transformCase('title')">Title Case</button>
+                            <button type="button" class="preset-btn" onclick="copyWcText()">📋 Copy</button>
+                        </div>
+                        <div class="mini-status" id="wcStats">Words: 0 | Chars: 0 | Lines: 0 | Read: ~0 min</div>
+                    </div>
+
+                    <!-- QR & ŞİFRE -->
+                    <div class="tool-grid-2" style="margin-bottom:16px;">
+                        <div class="sub-card">
+                            <h3 data-i18n="qrTitle">📱 QR Code Generator</h3>
+                            <p class="helper-text" data-i18n="qrDesc">Enter any URL or text to create an instant downloadable QR code.</p>
+                            <input type="text" id="qrText" class="styled-input" placeholder="https://example.com">
+                            <button type="button" class="btn-convert full" onclick="makeQR()" data-i18n="btnMakeQr">Generate QR Code</button>
+                            <div id="qrCanvasWrap" class="qr-wrap"></div>
+                            <button type="button" id="qrDownloadBtn" class="btn-download full" style="display:none; text-align:center;" onclick="downloadQR()">⬇️ Download QR (PNG)</button>
+                            <div class="mini-status" id="qrStatus"></div>
+                        </div>
+                        <div class="sub-card">
+                            <h3 data-i18n="pwTitle">🔐 Strong Password Generator</h3>
+                            <p class="helper-text" data-i18n="pwDesc">Create a secure random password and copy it straight to your clipboard.</p>
+                            <label class="helper-text">Length: <strong id="pwLenVal">16</strong></label>
+                            <input type="range" id="pwLen" min="8" max="40" value="16" oninput="document.getElementById('pwLenVal').innerText=this.value" style="width:100%; margin:8px 0 12px;">
+                            <button type="button" class="btn-convert full" onclick="makePassword()" data-i18n="btnMakePw">Generate &amp; Copy</button>
+                            <div class="mini-status" id="pwOut"></div>
+                        </div>
+                    </div>
+
+                    <!-- YENİ: RENK SEÇİCİ / HEX ↔ RGB ↔ HSL -->
+                    <div class="sub-card" id="colorCard">
+                        <h3 data-i18n="colorTitle">🎨 Color Converter (HEX ↔ RGB ↔ HSL)</h3>
+                        <div class="video-tools" style="display:grid; align-items:end;">
+                            <div class="vt-item">
+                                <label>Pick Color</label>
+                                <input type="color" id="colorPicker" value="#6366f1" oninput="updateColorFromPicker(this.value)" style="width:100%; height:40px; border:none; border-radius:8px; cursor:pointer;">
+                            </div>
+                            <div class="vt-item">
+                                <label>HEX</label>
+                                <input type="text" id="colorHex" value="#6366f1" class="styled-input" style="margin:0;" oninput="updateColorFromHex(this.value)">
+                            </div>
+                            <div class="vt-item">
+                                <label>RGB</label>
+                                <input type="text" id="colorRgb" value="rgb(99, 102, 241)" class="styled-input" style="margin:0;" readonly onclick="this.select(); navigator.clipboard.writeText(this.value);">
+                            </div>
+                            <div class="vt-item">
+                                <label>HSL</label>
+                                <input type="text" id="colorHsl" value="hsl(239, 84%, 67%)" class="styled-input" style="margin:0;" readonly onclick="this.select(); navigator.clipboard.writeText(this.value);">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Hızlı SEO Linkleri -->
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="mp4-to-webm.html">MP4 → WEBM</a>
+                    <a href="webm-to-mp4.html">WEBM → MP4</a>
+                    <a href="#tab-convert" onclick="return openToolSection('tab-convert', 0, 'tab-convert')">Discord 10MB Video</a>
+                    <a href="#tab-pdf" onclick="return openToolSection('tab-pdf', 1, 'tab-pdf')">PDF Merge / Split</a>
+                    <a href="#tab-resize" onclick="return openToolSection('tab-resize', 2, 'imgCompressCard')">Image Compressor</a>
+                    <a href="#tab-resize" onclick="return openToolSection('tab-resize', 2, 'tab-resize')">YouTube Resize</a>
+                    <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'devCodeInput')">JSON / Base64</a>
+                    <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'wcInput')">Word Counter</a>
+                    <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'colorCard')">Color Picker</a>
+                    <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'qrText')">QR Generator</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <!-- 1080p Modal -->
+    <div class="modal-backdrop" id="hdModal" style="display:none;">
+        <div class="modal-box">
+            <h3 data-i18n="hdTitle">⭐ Unlock 1080p Full HD</h3>
+            <p data-i18n="hdSub">Thanks for supporting FastConvert! 1080p export will unlock automatically after the short countdown.</p>
+            <div class="ad-slot modal-ad">Sponsor / Support Area</div>
+            <div class="countdown-circle" id="hdCountdown">5</div>
+            <div class="modal-actions">
+                <button type="button" class="btn-secondary" onclick="cancel1080p()" data-i18n="btnCancel">Cancel</button>
+                <button type="button" class="btn-convert" id="hdUnlockBtn" disabled onclick="confirm1080p()" data-i18n="btnWait">Please wait...</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — All rights reserved. | Unauthorized copying or reproduction is prohibited.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
