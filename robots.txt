@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https:arackutusu.bumucan8179.workers.dev
