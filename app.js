@@ -81,12 +81,45 @@ let ffmpeg = null;
 let unlocked1080p = false;
 let hdTimer = null;
 let pdfFontBase64 = null;
+let activeObjectUrls = [];
+
+function trackObjectUrl(url) {
+    activeObjectUrls.push(url);
+    return url;
+}
+
+function revokeTrackedUrls() {
+    while (activeObjectUrls.length) {
+        const u = activeObjectUrls.pop();
+        try { URL.revokeObjectURL(u); } catch (_) {}
+    }
+}
+
+async function copyToClipboardSafe(text) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return true;
+        }
+    } catch (_) {}
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (_) {}
+    document.body.removeChild(ta);
+    return ok;
+}
 
 function switchMainTab(tabId, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
     document.querySelectorAll('.m-tab').forEach(b => b.classList.remove('active'));
-    document.getElementById(tabId).classList.add('active');
-    btn.classList.add('active');
+    const panel = document.getElementById(tabId);
+    if (panel) panel.classList.add('active');
+    if (btn) btn.classList.add('active');
 }
 
 function openToolSection(tabId, tabIndex, focusId) {
@@ -111,14 +144,18 @@ function applyLang() {
     const t = I18N[currentLang];
     document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (t[k]) el.innerText = t[k]; });
     document.querySelectorAll('[data-i18n-html]').forEach(el => { const k = el.getAttribute('data-i18n-html'); if (t[k] && !document.body.dataset.defaultTarget) el.innerHTML = t[k]; });
-    document.getElementById('langToggle').innerText = t.langBtn;
+    const lt = document.getElementById('langToggle');
+    if (lt) lt.innerText = t.langBtn;
     updateWarnings();
 }
 
-function shareSite() {
+async function shareSite() {
     const url = window.location.origin + window.location.pathname;
-    if (navigator.share) navigator.share({ title: "FastConvert", url });
-    else { navigator.clipboard.writeText(url); alert(currentLang === "tr" ? "Link kopyalandı!" : "Link copied!"); }
+    if (navigator.share) {
+        try { await navigator.share({ title: "FastConvert", url }); return; } catch (_) {}
+    }
+    const ok = await copyToClipboardSafe(url);
+    alert(ok ? (currentLang === "tr" ? "Link kopyalandı!" : "Link copied!") : url);
 }
 
 // --- SEKME 1: DÖNÜŞTÜRÜCÜ ---
@@ -132,22 +169,23 @@ if (dropZone) {
     dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
 }
 if (fileInput) fileInput.addEventListener('change', e => { if (e.target.files.length) handleFile(e.target.files[0]); });
-document.addEventListener('click', e => { const pw = document.getElementById('pickerWrapper'); if (pw && !pw.contains(e.target)) popover.classList.remove('open'); });
+document.addEventListener('click', e => { const pw = document.getElementById('pickerWrapper'); if (popover && pw && !pw.contains(e.target)) popover.classList.remove('open'); });
 
 function getVideoDuration(file) {
     return new Promise(res => {
         const v = document.createElement('video');
+        const url = URL.createObjectURL(file);
         v.preload = 'metadata';
-        v.onloadedmetadata = () => { URL.revokeObjectURL(v.src); res(v.duration || 0); };
-        v.onerror = () => res(0);
-        v.src = URL.createObjectURL(file);
+        v.onloadedmetadata = () => { const d = v.duration || 0; URL.revokeObjectURL(url); res(d); };
+        v.onerror = () => { URL.revokeObjectURL(url); res(0); };
+        v.src = url;
     });
 }
 
 function getAllowedTargets(ext, mime) {
     if (VIDEO_EXTS.includes(ext) || mime.startsWith("video/")) return { "Video": [...VIDEO_EXTS, "gif"].filter(f => f !== ext), "Extract Audio": [...AUDIO_EXTS] };
     if (AUDIO_EXTS.includes(ext) || mime.startsWith("audio/")) return { "Audio": AUDIO_EXTS.filter(f => f !== ext) };
-    if (IMAGE_EXTS.includes(ext) || mime.startsWith("image/")) return { "Image": ["png", "jpg", "webp", "bmp", "gif"].filter(f => f !== ext), "Document": ["pdf"] };
+    if (IMAGE_EXTS.includes(ext) || mime.startsWith("image/")) return { "Image": ["png", "jpg", "webp", "gif"].filter(f => f !== ext), "Document": ["pdf"] };
     if (ext === "pdf") return { "Document": ["txt", "json"], "Image": ["png", "jpg"] };
     if (ext === "docx") return { "Document": ["pdf", "txt", "html", "md"] };
     if (ext === "pptx") return { "Document": ["pdf", "txt", "json"] };
@@ -165,9 +203,10 @@ function updateToolPanels() {
 }
 
 async function handleFile(file) {
+    revokeTrackedUrls();
     currentFile = file;
-    const ext = file.name.split('.').pop().toLowerCase();
-    currentVideoDuration = (VIDEO_EXTS.includes(ext) || file.type.startsWith("video/")) ? await getVideoDuration(file) : 0;
+    const ext = (file.name.split('.').pop() || '').toLowerCase();
+    currentVideoDuration = (VIDEO_EXTS.includes(ext) || (file.type || "").startsWith("video/")) ? await getVideoDuration(file) : 0;
 
     document.getElementById('srcExtBadge').innerText = ext.toUpperCase().slice(0, 5);
     document.getElementById('fileName').innerText = file.name;
@@ -205,16 +244,16 @@ function open1080pModal() {
 function cancel1080p() { clearInterval(hdTimer); document.getElementById('hdModal').style.display = 'none'; document.getElementById('videoQuality').value = "720"; }
 function confirm1080p() { unlocked1080p = true; document.getElementById('hdModal').style.display = 'none'; document.getElementById('videoQuality').value = "1080"; }
 
-function toggleFormatMenu(e) { e.stopPropagation(); popover.classList.toggle('open'); if (popover.classList.contains('open')) { document.getElementById('formatSearch').value = ''; renderCategories(); renderFormatGrid(); } }
+function toggleFormatMenu(e) { e.stopPropagation(); if (!popover) return; popover.classList.toggle('open'); if (popover.classList.contains('open')) { document.getElementById('formatSearch').value = ''; renderCategories(); renderFormatGrid(); } }
 function renderCategories() {
-    const c = document.getElementById('popoverCats'); c.innerHTML = '';
+    const c = document.getElementById('popoverCats'); if (!c) return; c.innerHTML = '';
     Object.keys(allowedCategories).forEach(cat => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'cat-btn' + (cat === activeCategory ? ' active' : ''); b.innerText = cat;
         b.onclick = () => { activeCategory = cat; renderCategories(); renderFormatGrid(); }; c.appendChild(b);
     });
 }
 function renderFormatGrid(q = "") {
-    const g = document.getElementById('popoverGrid'); g.innerHTML = '';
+    const g = document.getElementById('popoverGrid'); if (!g) return; g.innerHTML = '';
     const items = q ? [...new Set(Object.values(allowedCategories).flat().filter(f => f.includes(q)))] : (allowedCategories[activeCategory] || []);
     items.forEach(ext => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'fmt-btn' + (ext === selectedTarget ? ' selected' : ''); b.innerText = ext.toUpperCase();
@@ -239,10 +278,10 @@ function setProgress(pct, text) {
 
 function buildFFmpegArgs(inName, outName, targetExt) {
     const args = [];
-    const tStart = parseFloat(document.getElementById('trimStart').value) || 0;
-    const tEnd = parseFloat(document.getElementById('trimEnd').value) || 0;
-    const quality = document.getElementById('videoQuality').value;
-    const targetMB = document.getElementById('targetSizeMB').value;
+    const tStart = parseFloat(document.getElementById('trimStart')?.value) || 0;
+    const tEnd = parseFloat(document.getElementById('trimEnd')?.value) || 0;
+    const quality = document.getElementById('videoQuality')?.value || "orig";
+    const targetMB = document.getElementById('targetSizeMB')?.value || "none";
 
     if (tStart > 0) args.push('-ss', String(tStart));
     args.push('-i', inName);
@@ -279,7 +318,7 @@ async function previewGifNow() {
     const wrap = document.getElementById('gifPreviewWrap');
     const img = document.getElementById('gifPreviewImg');
     const info = document.getElementById('gifPreviewInfo');
-    const srcExt = currentFile.name.split('.').pop().toLowerCase();
+    const srcExt = (currentFile.name.split('.').pop() || 'mp4').toLowerCase();
 
     btn.disabled = true;
     info.innerText = currentLang === "tr" ? "Önizleme hazırlanıyor..." : "Generating preview...";
@@ -308,7 +347,7 @@ async function previewGifNow() {
         ffmpeg.FS('unlink', outF);
 
         const blob = new Blob([data.buffer], { type: 'image/gif' });
-        img.src = URL.createObjectURL(blob);
+        img.src = trackObjectUrl(URL.createObjectURL(blob));
         const kb = (blob.size / 1024).toFixed(0);
         info.innerText = currentLang === "tr"
             ? `✓ İlk 3 sn önizleme: ${kb} KB (${fps} FPS, ${scale}px, ${colors} renk)`
@@ -322,7 +361,7 @@ async function previewGifNow() {
 
 async function startConversion() {
     if (!currentFile) return;
-    const targetExt = selectedTarget, srcExt = currentFile.name.split('.').pop().toLowerCase();
+    const targetExt = selectedTarget, srcExt = (currentFile.name.split('.').pop() || '').toLowerCase();
     const outName = currentFile.name.replace(/\.[^/.]+$/, "") + "." + targetExt;
     document.getElementById('convertBtn').disabled = true;
     document.getElementById('resultArea').style.display = 'none';
@@ -333,8 +372,8 @@ async function startConversion() {
         if (srcExt === "docx") { finishConversion(await convertFromDocx(currentFile, targetExt), outName); return; }
         if (srcExt === "pptx") { finishConversion(await convertFromPptx(currentFile, targetExt), outName); return; }
         if (["xlsx", "xls", "csv"].includes(srcExt)) { finishConversion(await convertFromExcel(currentFile, targetExt), outName); return; }
-        if ((IMAGE_EXTS.includes(srcExt) || currentFile.type.startsWith("image/")) && targetExt === "pdf") { finishConversion(await imageToPDF(currentFile), outName); return; }
-        if (["png", "jpg", "webp", "bmp"].includes(targetExt) && (IMAGE_EXTS.includes(srcExt) || currentFile.type.startsWith("image/"))) { finishConversion(await convertImageCanvas(currentFile, targetExt), outName); return; }
+        if ((IMAGE_EXTS.includes(srcExt) || (currentFile.type || "").startsWith("image/")) && targetExt === "pdf") { finishConversion(await imageToPDF(currentFile), outName); return; }
+        if (["png", "jpg", "webp", "bmp"].includes(targetExt) && (IMAGE_EXTS.includes(srcExt) || (currentFile.type || "").startsWith("image/"))) { finishConversion(await convertImageCanvas(currentFile, targetExt), outName); return; }
         if (["txt", "md", "json", "csv", "srt", "vtt"].includes(srcExt) && targetExt === "pdf") { finishConversion(await textToPDF(await currentFile.text()), outName); return; }
         if (["srt", "vtt", "txt", "json"].includes(targetExt) && ["srt", "vtt", "txt", "json", "md", "csv"].includes(srcExt)) {
             const text = await currentFile.text(); let res = text;
@@ -398,11 +437,11 @@ async function loadUtf8Font(doc) {
             const fontUrl = "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/fonts/Roboto/Roboto-Regular.ttf";
             const res = await fetch(fontUrl);
             if (!res.ok) throw new Error("Font download failed");
-            const buf = await res.arrayBuffer();
-            const bytes = new Uint8Array(buf);
+            const bytes = new Uint8Array(await res.arrayBuffer());
             let binary = "";
-            for (let i = 0; i < bytes.byteLength; i++) {
-                binary += String.fromCharCode(bytes[i]);
+            const chunk = 0x8000;
+            for (let i = 0; i < bytes.length; i += chunk) {
+                binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
             }
             pdfFontBase64 = btoa(binary);
         }
@@ -452,22 +491,37 @@ function convertImageCanvas(file, targetExt) {
         const r = new FileReader(); r.onload = e => {
             const img = new Image(); img.onload = () => {
                 const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-                c.toBlob(b => resolve(b), targetExt === "jpg" ? "image/jpeg" : `image/${targetExt}`, 0.9);
+                const mime = targetExt === "jpg" ? "image/jpeg" : (targetExt === "bmp" ? "image/png" : `image/${targetExt}`);
+                c.toBlob(b => resolve(b), mime, 0.9);
             }; img.src = e.target.result;
         }; r.readAsDataURL(file);
     });
 }
-function downloadBlob(blob, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+function downloadBlob(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
 function finishConversion(blob, filename) {
     const mb = (blob.size / (1024 * 1024)).toFixed(2);
     setProgress(100, `Done (${mb} MB)`);
     document.getElementById('doneText').innerText = `${I18N[currentLang].doneMsg} (${mb} MB)`;
-    const link = document.getElementById('downloadLink'); link.href = URL.createObjectURL(blob); link.download = filename;
+    const link = document.getElementById('downloadLink');
+    link.href = trackObjectUrl(URL.createObjectURL(blob));
+    link.download = filename;
     document.getElementById('resultArea').style.display = 'flex';
     document.getElementById('convertBtn').disabled = false;
 }
 function resetTool() {
-    currentFile = null; fileInput.value = ''; popover.classList.remove('open');
+    revokeTrackedUrls();
+    currentFile = null;
+    if (fileInput) fileInput.value = '';
+    if (popover) popover.classList.remove('open');
     ['fileRow', 'videoTools', 'gifTools', 'gifPreviewWrap', 'progressArea', 'resultArea', 'sizeWarnBox', 'fontWarnBox'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
 }
 
@@ -492,8 +546,16 @@ async function splitPDF() {
     const out = await PDFLib.PDFDocument.create();
     const indices = new Set();
     rangeStr.split(',').forEach(part => {
-        if (part.includes('-')) { const [a, b] = part.split('-').map(n => parseInt(n.trim())); for (let i = a; i <= b; i++) if (i >= 1 && i <= src.getPageCount()) indices.add(i - 1); }
-        else { const n = parseInt(part.trim()); if (n >= 1 && n <= src.getPageCount()) indices.add(n - 1); }
+        if (part.includes('-')) {
+            const [a, b] = part.split('-').map(n => parseInt(n.trim(), 10));
+            if (!isNaN(a) && !isNaN(b)) {
+                const start = Math.min(a, b), end = Math.max(a, b);
+                for (let i = start; i <= end; i++) if (i >= 1 && i <= src.getPageCount()) indices.add(i - 1);
+            }
+        } else {
+            const n = parseInt(part.trim(), 10);
+            if (!isNaN(n) && n >= 1 && n <= src.getPageCount()) indices.add(n - 1);
+        }
     });
     if (!indices.size) { st.innerText = "Invalid page range!"; return; }
     (await out.copyPages(src, [...indices])).forEach(p => out.addPage(p));
@@ -506,7 +568,7 @@ function applyPreset(w, h) { document.getElementById('resizeW').value = w; docum
 function resizeImageNow() {
     const file = document.getElementById('resizeInput').files[0], st = document.getElementById('resizeStatus');
     if (!file) { st.innerText = currentLang === "tr" ? "Önce bir resim seç!" : "Select an image first!"; return; }
-    const w = parseInt(document.getElementById('resizeW').value) || 800, h = parseInt(document.getElementById('resizeH').value) || 600, mime = document.getElementById('resizeFmt').value;
+    const w = parseInt(document.getElementById('resizeW').value, 10) || 800, h = parseInt(document.getElementById('resizeH').value, 10) || 600, mime = document.getElementById('resizeFmt').value;
     const r = new FileReader(); r.onload = e => {
         const img = new Image(); img.onload = () => {
             const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
@@ -517,7 +579,7 @@ function resizeImageNow() {
 function compressImageNow() {
     const file = document.getElementById('compressInput').files[0], st = document.getElementById('compressStatus');
     if (!file) { st.innerText = currentLang === "tr" ? "Önce bir resim seç!" : "Select an image first!"; return; }
-    const q = (parseInt(document.getElementById('compQuality').value) || 70) / 100;
+    const q = (parseInt(document.getElementById('compQuality').value, 10) || 70) / 100;
     const mime = document.getElementById('compFmt').value;
     const origKB = file.size / 1024;
     const r = new FileReader(); r.onload = e => {
@@ -545,11 +607,23 @@ function formatSQL() {
 }
 function base64Encode() {
     const el = document.getElementById('devCodeInput'), st = document.getElementById('devCodeStatus');
-    try { el.value = btoa(unescape(encodeURIComponent(el.value))); st.innerText = "✓ Base64 encoded!"; } catch (e) { st.innerText = "Error: " + e.message; }
+    try {
+        const bytes = new TextEncoder().encode(el.value);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        el.value = btoa(bin);
+        st.innerText = "✓ Base64 encoded!";
+    } catch (e) { st.innerText = "Error: " + e.message; }
 }
 function base64Decode() {
     const el = document.getElementById('devCodeInput'), st = document.getElementById('devCodeStatus');
-    try { el.value = decodeURIComponent(escape(atob(el.value.trim()))); st.innerText = "✓ Base64 decoded!"; } catch (e) { st.innerText = "Invalid Base64!"; }
+    try {
+        const bin = atob(el.value.trim());
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        el.value = new TextDecoder().decode(bytes);
+        st.innerText = "✓ Base64 decoded!";
+    } catch (e) { st.innerText = "Invalid Base64!"; }
 }
 function urlEncode() {
     const el = document.getElementById('devCodeInput'), st = document.getElementById('devCodeStatus');
@@ -559,7 +633,10 @@ function urlDecode() {
     const el = document.getElementById('devCodeInput'), st = document.getElementById('devCodeStatus');
     try { el.value = decodeURIComponent(el.value); st.innerText = "✓ URL decoded!"; } catch (e) { st.innerText = "Invalid URL string!"; }
 }
-function copyDevCode() { navigator.clipboard.writeText(document.getElementById('devCodeInput').value); document.getElementById('devCodeStatus').innerText = "✓ Copied to clipboard!"; }
+async function copyDevCode() {
+    const ok = await copyToClipboardSafe(document.getElementById('devCodeInput').value);
+    document.getElementById('devCodeStatus').innerText = ok ? "✓ Copied to clipboard!" : "Copy failed!";
+}
 
 // Kelime Sayacı & Büyük/Küçük Harf
 function updateWordCount() {
@@ -579,7 +656,7 @@ function transformCase(mode) {
     else if (mode === 'title') el.value = el.value.replace(/\S+/g, w => w.charAt(0).toLocaleUpperCase(currentLang === 'tr' ? 'tr-TR' : 'en-US') + w.slice(1).toLocaleLowerCase(currentLang === 'tr' ? 'tr-TR' : 'en-US'));
     updateWordCount();
 }
-function copyWcText() { navigator.clipboard.writeText(document.getElementById('wcInput').value); }
+async function copyWcText() { await copyToClipboardSafe(document.getElementById('wcInput').value); }
 
 // Renk Seçici (HEX ↔ RGB ↔ HSL)
 function updateColorFromPicker(hex) {
@@ -632,11 +709,15 @@ function downloadQR() {
     if (canvas) { a.href = canvas.toDataURL('image/png'); a.click(); }
     else if (img && img.src) { a.href = img.src; a.click(); }
 }
-function makePassword() {
-    const len = parseInt(document.getElementById('pwLen').value), chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+";
-    let pw = ""; for (let i = 0; i < len; i++) pw += chars[Math.floor(Math.random() * chars.length)];
-    navigator.clipboard.writeText(pw);
-    document.getElementById('pwOut').innerText = `${pw} (Copied!)`;
+async function makePassword() {
+    const len = parseInt(document.getElementById('pwLen').value, 10) || 16;
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*_-+";
+    const arr = new Uint32Array(len);
+    crypto.getRandomValues(arr);
+    let pw = "";
+    for (let i = 0; i < len; i++) pw += chars[arr[i] % chars.length];
+    const ok = await copyToClipboardSafe(pw);
+    document.getElementById('pwOut').innerText = ok ? `${pw} (Copied!)` : pw;
 }
 
 applyLang();
