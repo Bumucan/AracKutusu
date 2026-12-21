@@ -22,6 +22,7 @@
             --accent-2: #06b6d4;
             --gold: #f59e0b;
             --ok: #10b981;
+            --bad: #ef4444;
         }
         * { box-sizing: border-box; }
         body {
@@ -30,6 +31,27 @@
             background: radial-gradient(circle at top, #182346, var(--bg) 60%);
             color: var(--text);
             min-height: 100vh;
+        }
+        .ticker-strip {
+            width: 100%;
+            background: #080c18;
+            border-bottom: 1px solid var(--border);
+            overflow: hidden;
+            white-space: nowrap;
+            padding: 10px 0;
+            font-size: 0.85rem;
+        }
+        .ticker-track {
+            display: inline-flex;
+            gap: 28px;
+            padding-left: 100%;
+            animation: scrollTicker 26s linear infinite;
+        }
+        .ticker-item { color: var(--muted); }
+        .ticker-item strong { color: var(--text); margin-right: 4px; }
+        @keyframes scrollTicker {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
         }
         header {
             border-bottom: 1px solid var(--border);
@@ -40,7 +62,7 @@
             z-index: 10;
         }
         .nav {
-            max-width: 1060px;
+            max-width: 1240px;
             margin: 0 auto;
             padding: 14px 20px;
             display: flex;
@@ -60,14 +82,50 @@
             background: var(--card);
         }
         .back-btn:hover { border-color: var(--accent-2); }
-        main { max-width: 1060px; margin: 28px auto; padding: 0 20px 56px; }
-        h1 { margin: 0 0 8px; font-size: 1.9rem; }
-        .sub { color: var(--muted); margin: 0 0 22px; }
+        .page-shell {
+            max-width: 1240px;
+            margin: 26px auto;
+            padding: 0 20px 56px;
+            display: grid;
+            grid-template-columns: 240px minmax(0, 1fr) 240px;
+            gap: 18px;
+            align-items: start;
+        }
+        .side-panel {
+            position: sticky;
+            top: 76px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+        }
+        .side-panel h3 {
+            margin: 0 0 12px;
+            font-size: 1rem;
+        }
+        .mover-list { display: flex; flex-direction: column; gap: 8px; }
+        .mover-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 9px 10px;
+            border-radius: 10px;
+            background: var(--card-2);
+            border: 1px solid rgba(255,255,255,0.05);
+            font-size: 0.88rem;
+        }
+        .mover-sym { font-weight: 700; }
+        .mover-sub { display: block; color: var(--muted); font-size: 0.76rem; }
+        .up { color: var(--ok); font-weight: 700; }
+        .down { color: var(--bad); font-weight: 700; }
+        main { min-width: 0; }
+        h1 { margin: 0 0 8px; font-size: 1.85rem; }
+        .sub { color: var(--muted); margin: 0 0 20px; }
         .tools-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-            gap: 14px;
-            margin-bottom: 24px;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
         }
         .tool-card {
             display: block;
@@ -76,13 +134,13 @@
             background: var(--card);
             border: 1px solid var(--border);
             border-radius: 14px;
-            padding: 18px;
+            padding: 16px;
             transition: transform 0.15s ease, border-color 0.15s ease;
         }
         .tool-card:hover { transform: translateY(-2px); border-color: var(--accent-2); }
-        .tool-card .ico { font-size: 1.5rem; margin-bottom: 8px; }
-        .tool-card h2 { margin: 0 0 6px; font-size: 1.05rem; }
-        .tool-card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+        .tool-card .ico { font-size: 1.4rem; margin-bottom: 6px; }
+        .tool-card h2 { margin: 0 0 5px; font-size: 1rem; }
+        .tool-card p { margin: 0; color: var(--muted); font-size: 0.84rem; line-height: 1.38; }
         .card {
             background: var(--card);
             border: 1px solid var(--border);
@@ -90,7 +148,7 @@
             padding: 20px;
             margin-bottom: 18px;
         }
-        .card h3 { margin: 0 0 14px; font-size: 1.15rem; }
+        .card h3 { margin: 0 0 14px; font-size: 1.12rem; }
         .toolbar {
             display: flex;
             gap: 8px;
@@ -99,45 +157,38 @@
             justify-content: space-between;
             margin-bottom: 14px;
         }
-        .filter-group { display: flex; gap: 8px; flex-wrap: wrap; }
+        .filter-group { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
         .chip-btn {
             border: 1px solid var(--border);
             background: var(--card-2);
             color: var(--muted);
             padding: 7px 12px;
             border-radius: 999px;
-            font-size: 0.86rem;
+            font-size: 0.84rem;
             font-weight: 600;
             cursor: pointer;
         }
+        .chip-btn:hover { color: var(--text); border-color: var(--accent-2); }
         .chip-btn.active {
             color: var(--text);
             border-color: var(--accent-2);
             background: rgba(6, 182, 212, 0.15);
         }
-        .tv-box {
-            min-height: 360px;
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid var(--border);
-            background: var(--card-2);
-            position: relative;
-        }
         .section-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-            gap: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 16px;
         }
         .field { margin-bottom: 12px; }
-        label { display: block; font-size: 0.86rem; color: var(--muted); margin-bottom: 5px; }
-        input, select {
+        label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 5px; }
+        input {
             width: 100%;
             padding: 10px 12px;
             border-radius: 10px;
             border: 1px solid var(--border);
             background: var(--card-2);
             color: var(--text);
-            font-size: 0.98rem;
+            font-size: 0.96rem;
         }
         button.primary-btn {
             width: 100%;
@@ -150,14 +201,27 @@
             cursor: pointer;
             margin-top: 4px;
         }
-        .row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.94rem; }
+        .row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.92rem; }
         .row:last-child { border-bottom: 0; }
         .gold { color: var(--gold); font-weight: 700; }
         .ok { color: var(--ok); font-weight: 700; }
-        .note { margin-top: 10px; color: var(--muted); font-size: 0.82rem; }
+        .note { margin-top: 10px; color: var(--muted); font-size: 0.8rem; }
+        @media (max-width: 1080px) {
+            .page-shell { grid-template-columns: 1fr; }
+            .side-panel { position: static; }
+        }
     </style>
 </head>
 <body>
+    <div class="ticker-strip" aria-label="Borsa notları">
+        <div class="ticker-track">
+            <span class="ticker-item"><strong>XU100</strong> Örnek senaryo bandı · Canlı BIST akışı bağlı değil</span>
+            <span class="ticker-item"><strong>TUPRS</strong> Komisyon &amp; başabaş hesaplayıcı hazır</span>
+            <span class="ticker-item"><strong>ASELS</strong> Temettü &amp; lot simülasyonu aktif</span>
+            <span class="ticker-item"><strong>ALTIN</strong> Gram / Çeyrek / Makas aracı hazır</span>
+        </div>
+    </div>
+
     <header>
         <div class="nav">
             <a class="brand" href="borsa.html">⚡ FastConvert Borsa</a>
@@ -165,102 +229,198 @@
         </div>
     </header>
 
-    <main>
-        <h1>Borsa &amp; Yatırım Araçları İndeksi</h1>
-        <p class="sub">BIST işlemleri, temettü planlaması, altın dönüşümleri ve maliyet ortalaması için tek merkez.</p>
+    <div class="page-shell">
+        <aside class="side-panel" aria-label="En çok artanlar">
+            <h3>📈 En Çok Artanlar</h3>
+            <div class="mover-list" id="gainersList"></div>
+            <p class="note">Örnek seans verisidir (canlı feed değildir).</p>
+        </aside>
 
-        <section class="tools-grid">
-            <a class="tool-card" href="kar-zarar-hesaplama.html">
-                <div class="ico">📈</div>
-                <h2>Kâr / Zarar &amp; Komisyon</h2>
-                <p>Alış/satış fiyatı, lot ve komisyon dahil net getiri ve başabaş noktası.</p>
-            </a>
-            <a class="tool-card" href="temettu-hesaplama.html">
-                <div class="ico">💰</div>
-                <h2>Temettü &amp; Bileşik Getiri</h2>
-                <p>Stopaj, düzenli ek alım ve yeniden yatırım ile yıllık tablo.</p>
-            </a>
-            <a class="tool-card" href="altin-hesaplama.html">
-                <div class="ico">🪙</div>
-                <h2>Altın Çevirici &amp; Portföy</h2>
-                <p>Gram, çeyrek, yarım, tam, Cumhuriyet ve 22 ayar bilezik ile makas analizi.</p>
-            </a>
-        </section>
+        <main>
+            <h1>Borsa &amp; Yatırım Araçları İndeksi</h1>
+            <p class="sub">BIST işlemleri, temettü planlaması, altın dönüşümleri ve maliyet ortalaması için tek merkez.</p>
 
-        <section class="card">
-            <div class="toolbar">
-                <h3 style="margin:0;">📊 Grafik Paneli (Filtreli)</h3>
-                <div class="filter-group" id="symbolFilters">
-                    <button type="button" class="chip-btn active" data-symbol="BIST:XU100">XU100</button>
-                    <button type="button" class="chip-btn" data-symbol="BIST:TUPRS">TUPRS</button>
-                    <button type="button" class="chip-btn" data-symbol="BIST:ASELS">ASELS</button>
-                    <button type="button" class="chip-btn" data-symbol="FX_IDC:XAUTRYG">Gram Altın</button>
-                </div>
-            </div>
+            <section class="tools-grid">
+                <a class="tool-card" href="kar-zarar-hesaplama.html">
+                    <div class="ico">📈</div>
+                    <h2>Kâr / Zarar &amp; Komisyon</h2>
+                    <p>Alış/satış fiyatı, lot ve komisyon dahil net getiri ve başabaş noktası.</p>
+                </a>
+                <a class="tool-card" href="temettu-hesaplama.html">
+                    <div class="ico">💰</div>
+                    <h2>Temettü &amp; Bileşik Getiri</h2>
+                    <p>Stopaj, düzenli ek alım ve yeniden yatırım ile yıllık tablo.</p>
+                </a>
+                <a class="tool-card" href="altin-hesaplama.html">
+                    <div class="ico">🪙</div>
+                    <h2>Altın Çevirici &amp; Portföy</h2>
+                    <p>Gram, çeyrek, yarım, tam, Cumhuriyet ve 22 ayar bilezik ile makas analizi.</p>
+                </a>
+            </section>
 
-            <div class="tv-box" id="tvContainer"></div>
-            <canvas id="fallbackChart" height="240" style="display:none; width:100%; margin-top:12px; border-radius:10px; background:#0c1326; border:1px solid var(--border);"></canvas>
-            <div class="note" id="tvStatus">TradingView widget yükleniyor... BIST sembolleri sağlayıcı kısıtı nedeniyle açılmazsa altta yerel senaryo grafiği görünür.</div>
-        </section>
+            <section class="card">
+                <div class="toolbar">
+                    <h3 style="margin:0;">📉 Etkileşimli Senaryo &amp; Maliyet Grafiği</h3>
+                    <div class="filter-group" id="modeFilters">
+                        <button type="button" class="chip-btn active" data-mode="bist">BIST Senaryo</button>
+                        <button type="button" class="chip-btn" data-mode="dividend">Temettü Eğrisi</button>
+                        <button type="button" class="chip-btn" data-mode="gold">Altın Eğrisi</button>
+                        <input type="number" id="costLine" value="100" step="1" style="width:105px; padding:6px 10px;" title="Maliyet Çizgisi" oninput="drawChart()">
+                    </div>
+                </div>
 
-        <section class="section-grid">
-            <div class="card">
-                <h3>🪙 Hızlı Altın Hesaplayıcı</h3>
-                <div class="field">
-                    <label for="gramPrice">Gram Altın Fiyatı (TL)</label>
-                    <input type="number" id="gramPrice" step="0.01" value="3200">
-                </div>
-                <div class="field">
-                    <label for="gramQty">Elindeki Gram Miktarı</label>
-                    <input type="number" id="gramQty" step="0.01" value="15">
-                </div>
-                <button type="button" class="primary-btn" onclick="calcGoldQuick()">Hesapla</button>
-                <div class="row"><span>Toplam Değer</span><span class="gold" id="gTotal">-</span></div>
-                <div class="row"><span>Çeyrek Altın Karşılığı (~1.60g)</span><span id="gQuarter">-</span></div>
-                <div class="row"><span>Cumhuriyet / Ata Karşılığı (~7.01g)</span><span id="gAta">-</span></div>
-                <p class="note">Not: Standart çarpanlar yaklaşık değerdir; işçilik ve makas farkı hariçtir.</p>
-            </div>
+                <canvas id="localChart" height="250" style="width:100%; border-radius:10px; background:#0c1326; border:1px solid var(--border); cursor:crosshair;"></canvas>
+                <div class="note" id="chartInfo">İmleci grafiğin üzerinde gezdirerek nokta değerini gör. (Canlı BIST verisi değildir; senaryo/maliyet simülasyonudur.)</div>
+            </section>
 
-            <div class="card">
-                <h3>⚖️ Hızlı Maliyet Ortalaması (DCA)</h3>
-                <div class="field">
-                    <label for="oldLots">Mevcut Lot</label>
-                    <input type="number" id="oldLots" step="1" value="100">
+            <section class="section-grid">
+                <div class="card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
+                        <h3 style="margin:0;" id="goldCardTitle">🪙 Hızlı Altın Hesaplayıcı</h3>
+                        <button type="button" class="chip-btn" id="goldModeBtn" onclick="toggleGoldMode()">⇄ Alma Moduna Geç</button>
+                    </div>
+                    <div class="field">
+                        <label for="gramPrice">Gram Altın Fiyatı (TL)</label>
+                        <input type="number" id="gramPrice" step="0.01" value="3200">
+                    </div>
+                    <div class="field">
+                        <label for="gramQty" id="goldAmountLabel">Elindeki Gram Miktarı</label>
+                        <input type="number" id="gramQty" step="0.01" value="15">
+                    </div>
+                    <button type="button" class="primary-btn" onclick="calcGoldQuick()">Hesapla</button>
+                    <div class="row"><span id="gRow1Label">Toplam Değer</span><span class="gold" id="gTotal">-</span></div>
+                    <div class="row"><span id="gRow2Label">Çeyrek Altın Karşılığı (~1.60g)</span><span id="gQuarter">-</span></div>
+                    <div class="row"><span id="gRow3Label">Cumhuriyet / Ata Karşılığı (~7.01g)</span><span id="gAta">-</span></div>
+                    <p class="note">Not: Standart çarpanlar yaklaşık değerdir; işçilik ve makas farkı hariçtir.</p>
                 </div>
-                <div class="field">
-                    <label for="oldAvg">Mevcut Ortalama Maliyet (TL)</label>
-                    <input type="number" id="oldAvg" step="0.01" value="140">
+
+                <div class="card">
+                    <h3>⚖️ Hızlı Maliyet Ortalaması (DCA)</h3>
+                    <div class="field">
+                        <label for="oldLots">Mevcut Lot</label>
+                        <input type="number" id="oldLots" step="1" value="100">
+                    </div>
+                    <div class="field">
+                        <label for="oldAvg">Mevcut Ortalama Maliyet (TL)</label>
+                        <input type="number" id="oldAvg" step="0.01" value="140">
+                    </div>
+                    <div class="field">
+                        <label for="newLots">Ek Alınacak Lot</label>
+                        <input type="number" id="newLots" step="1" value="50">
+                    </div>
+                    <div class="field">
+                        <label for="newPrice">Ek Alım Fiyatı (TL)</label>
+                        <input type="number" id="newPrice" step="0.01" value="110">
+                    </div>
+                    <button type="button" class="primary-btn" onclick="calcDCA()">Ortalamayı Güncelle</button>
+                    <div class="row"><span>Yeni Toplam Lot</span><span id="dcaLots">-</span></div>
+                    <div class="row"><span>Yeni Ortalama Maliyet</span><span class="ok" id="dcaAvg">-</span></div>
+                    <div class="row"><span>Toplam Yatırılan</span><span id="dcaTotal">-</span></div>
                 </div>
-                <div class="field">
-                    <label for="newLots">Ek Alınacak Lot</label>
-                    <input type="number" id="newLots" step="1" value="50">
-                </div>
-                <div class="field">
-                    <label for="newPrice">Ek Alım Fiyatı (TL)</label>
-                    <input type="number" id="newPrice" step="0.01" value="110">
-                </div>
-                <button type="button" class="primary-btn" onclick="calcDCA()">Ortalamayı Güncelle</button>
-                <div class="row"><span>Yeni Toplam Lot</span><span id="dcaLots">-</span></div>
-                <div class="row"><span>Yeni Ortalama Maliyet</span><span class="ok" id="dcaAvg">-</span></div>
-                <div class="row"><span>Toplam Yatırılan</span><span id="dcaTotal">-</span></div>
-            </div>
-        </section>
-    </main>
+            </section>
+        </main>
+
+        <aside class="side-panel" aria-label="En çok düşenler">
+            <h3>📉 En Çok Düşenler</h3>
+            <div class="mover-list" id="losersList"></div>
+            <p class="note">Örnek seans verisidir (canlı feed değildir).</p>
+        </aside>
+    </div>
 
     <script>
+        const GAINERS = [
+            { sym: "TUPRS", name: "Tüpraş", price: "178,40", pct: "+6,82%" },
+            { sym: "ASELS", name: "Aselsan", price: "94,15", pct: "+5,40%" },
+            { sym: "BIMAS", name: "BİM", price: "542,00", pct: "+4,18%" },
+            { sym: "SISE", name: "Şişecam", price: "48,62", pct: "+3,75%" },
+            { sym: "KCHOL", name: "Koç Holding", price: "216,80", pct: "+3,12%" }
+        ];
+
+        const LOSERS = [
+            { sym: "THYAO", name: "THY", price: "294,50", pct: "-4,65%" },
+            { sym: "EREGL", name: "Ereğli", price: "47,90", pct: "-3,88%" },
+            { sym: "AKBNK", name: "Akbank", price: "61,20", pct: "-3,41%" },
+            { sym: "SAHOL", name: "Sabancı", price: "98,75", pct: "-2,94%" },
+            { sym: "FROTO", name: "Ford Oto", price: "965,00", pct: "-2,30%" }
+        ];
+
+        function renderMovers() {
+            document.getElementById("gainersList").innerHTML = GAINERS.map(item => `
+                <div class="mover-row">
+                    <div>
+                        <span class="mover-sym">${item.sym}</span>
+                        <span class="mover-sub">${item.name} · ${item.price} TL</span>
+                    </div>
+                    <span class="up">${item.pct}</span>
+                </div>
+            `).join("");
+
+            document.getElementById("losersList").innerHTML = LOSERS.map(item => `
+                <div class="mover-row">
+                    <div>
+                        <span class="mover-sym">${item.sym}</span>
+                        <span class="mover-sub">${item.name} · ${item.price} TL</span>
+                    </div>
+                    <span class="down">${item.pct}</span>
+                </div>
+            `).join("");
+        }
+
         function fmtTL(n) {
             return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
         }
+
+        let goldBuyMode = false;
+
+        function toggleGoldMode() {
+            goldBuyMode = !goldBuyMode;
+            const btn = document.getElementById("goldModeBtn");
+            const title = document.getElementById("goldCardTitle");
+            const amtLabel = document.getElementById("goldAmountLabel");
+            const amtInput = document.getElementById("gramQty");
+            const r1 = document.getElementById("gRow1Label");
+            const r2 = document.getElementById("gRow2Label");
+            const r3 = document.getElementById("gRow3Label");
+
+            if (goldBuyMode) {
+                btn.textContent = "⇄ Satma Moduna Geç";
+                title.textContent = "🪙 Hızlı Altın Hesaplayıcı (Alma)";
+                amtLabel.textContent = "Bütçe Tutarı (TL)";
+                amtInput.value = "48000";
+                r1.textContent = "Alınabilir Gram Altın";
+                r2.textContent = "Alınabilir Çeyrek (~1.60g)";
+                r3.textContent = "Alınabilir Cumhuriyet / Ata (~7.01g)";
+            } else {
+                btn.textContent = "⇄ Alma Moduna Geç";
+                title.textContent = "🪙 Hızlı Altın Hesaplayıcı";
+                amtLabel.textContent = "Elindeki Gram Miktarı";
+                amtInput.value = "15";
+                r1.textContent = "Toplam Değer";
+                r2.textContent = "Çeyrek Altın Karşılığı (~1.60g)";
+                r3.textContent = "Cumhuriyet / Ata Karşılığı (~7.01g)";
+            }
+            calcGoldQuick();
+        }
+
         function calcGoldQuick() {
             const gPrice = parseFloat(document.getElementById("gramPrice").value) || 0;
-            const gQty = parseFloat(document.getElementById("gramQty").value) || 0;
-            const total = gPrice * gQty;
+            const val = parseFloat(document.getElementById("gramQty").value) || 0;
             const quarterPrice = gPrice * 1.60;
             const ataPrice = gPrice * 7.01;
-            document.getElementById("gTotal").textContent = fmtTL(total);
-            document.getElementById("gQuarter").textContent = quarterPrice > 0 ? (total / quarterPrice).toFixed(2) + " adet" : "-";
-            document.getElementById("gAta").textContent = ataPrice > 0 ? (total / ataPrice).toFixed(2) + " adet" : "-";
+
+            if (!goldBuyMode) {
+                const total = gPrice * val;
+                document.getElementById("gTotal").textContent = fmtTL(total);
+                document.getElementById("gQuarter").textContent = quarterPrice > 0 ? (total / quarterPrice).toFixed(2) + " adet" : "-";
+                document.getElementById("gAta").textContent = ataPrice > 0 ? (total / ataPrice).toFixed(2) + " adet" : "-";
+            } else {
+                const grams = gPrice > 0 ? val / gPrice : 0;
+                document.getElementById("gTotal").textContent = grams.toFixed(2) + " gram";
+                document.getElementById("gQuarter").textContent = quarterPrice > 0 ? (val / quarterPrice).toFixed(2) + " adet" : "-";
+                document.getElementById("gAta").textContent = ataPrice > 0 ? (val / ataPrice).toFixed(2) + " adet" : "-";
+            }
         }
+
         function calcDCA() {
             const oLots = parseFloat(document.getElementById("oldLots").value) || 0;
             const oAvg = parseFloat(document.getElementById("oldAvg").value) || 0;
@@ -274,92 +434,98 @@
             document.getElementById("dcaTotal").textContent = fmtTL(totCost);
         }
 
-        function drawFallback(symbol) {
-            const canvas = document.getElementById("fallbackChart");
-            const ctx = canvas.getContext("2d");
-            canvas.style.display = "block";
+        const canvas = document.getElementById("localChart");
+        const ctx = canvas.getContext("2d");
+        const info = document.getElementById("chartInfo");
+        let activeMode = "bist";
+        let points = [];
+
+        function buildPoints(mode) {
+            const base = mode === "gold" ? 3200 : mode === "dividend" ? 150 : 100;
+            const drift = mode === "gold" ? 0.025 : mode === "dividend" ? 0.02 : 0.015;
+            let v = base;
+            return Array.from({ length: 30 }, (_, i) => {
+                v = Math.max(base * 0.5, v * (1 + drift) + Math.sin(i * 0.65) * base * 0.04);
+                return { label: `Adım ${i + 1}`, value: Number(v.toFixed(2)) };
+            });
+        }
+
+        window.drawChart = function() {
+            points = buildPoints(activeMode);
+            const cost = parseFloat(document.getElementById("costLine").value) || 0;
             const dpr = window.devicePixelRatio || 1;
-            const w = canvas.clientWidth || 800;
-            const h = 240;
+            const w = canvas.clientWidth || 720;
+            const h = 250;
             canvas.width = w * dpr;
             canvas.height = h * dpr;
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
             ctx.clearRect(0, 0, w, h);
 
-            const base = symbol.includes("XAUTRYG") ? 3200 : symbol.includes("XU100") ? 9800 : symbol.includes("TUPRS") ? 165 : 82;
-            const pts = Array.from({ length: 24 }, (_, i) => base * (1 + i * 0.008 + Math.sin(i * 0.7) * 0.035));
-            const minV = Math.min(...pts) * 0.97;
-            const maxV = Math.max(...pts) * 1.03;
+            const pad = { top: 20, right: 16, bottom: 28, left: 56 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            const vals = points.map(p => p.value).concat(cost > 0 ? [cost] : []);
+            const minV = Math.min(...vals) * 0.95;
+            const maxV = Math.max(...vals) * 1.05;
+            const span = Math.max(1, maxV - minV);
+
+            ctx.strokeStyle = "rgba(154,167,204,0.14)";
+            for (let i = 0; i <= 4; i++) {
+                const y = pad.top + (plotH * i) / 4;
+                ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(w - pad.right, y); ctx.stroke();
+                ctx.fillStyle = "#9aa7cc"; ctx.font = "11px system-ui";
+                ctx.fillText((maxV - (span * i) / 4).toFixed(0), 8, y + 4);
+            }
+
+            if (cost > 0 && cost >= minV && cost <= maxV) {
+                const cy = pad.top + plotH * (1 - (cost - minV) / span);
+                ctx.save(); ctx.setLineDash([6, 5]); ctx.strokeStyle = "#f59e0b";
+                ctx.beginPath(); ctx.moveTo(pad.left, cy); ctx.lineTo(w - pad.right, cy); ctx.stroke();
+                ctx.restore();
+            }
 
             ctx.strokeStyle = "#06b6d4";
             ctx.lineWidth = 2.5;
             ctx.beginPath();
-            pts.forEach((v, i) => {
-                const x = 18 + ((w - 36) * i) / (pts.length - 1);
-                const y = 24 + ((h - 48) * (maxV - v)) / Math.max(1, maxV - minV);
+            points.forEach((p, i) => {
+                const x = pad.left + (plotW * i) / (points.length - 1);
+                const y = pad.top + plotH * (1 - (p.value - minV) / span);
                 if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
             });
             ctx.stroke();
+        };
 
-            ctx.fillStyle = "#9aa7cc";
-            ctx.font = "12px system-ui";
-            ctx.fillText(symbol + " — Yedek Görünüm (Canlı veri değil)", 18, 18);
-        }
+        canvas.addEventListener("mousemove", (e) => {
+            if (!points.length) return;
+            const rect = canvas.getBoundingClientRect();
+            const padLeft = 56;
+            const plotW = Math.max(1, rect.width - padLeft - 16);
+            const idx = Math.round(Math.min(1, Math.max(0, (e.clientX - rect.left - padLeft) / plotW)) * (points.length - 1));
+            const p = points[idx];
+            const cost = parseFloat(document.getElementById("costLine").value) || 0;
+            const diff = cost > 0 ? ` | Maliyete göre: ${(((p.value - cost) / cost) * 100).toFixed(2)}%` : "";
+            info.textContent = `${p.label}: ${fmtTL(p.value)}${diff}`;
+        });
 
-        function loadTradingView(symbol) {
-            const box = document.getElementById("tvContainer");
-            const status = document.getElementById("tvStatus");
-            box.innerHTML = "";
-            status.textContent = symbol + " için TradingView widget yükleniyor...";
-
-            const widgetDiv = document.createElement("div");
-            widgetDiv.className = "tradingview-widget-container";
-            widgetDiv.style.height = "360px";
-
-            const inner = document.createElement("div");
-            inner.className = "tradingview-widget-container__widget";
-            inner.style.height = "100%";
-            widgetDiv.appendChild(inner);
-
-            const script = document.createElement("script");
-            script.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";
-            script.async = true;
-            script.text = JSON.stringify({
-                symbol,
-                width: "100%",
-                height: 360,
-                locale: "tr",
-                dateRange: "1M",
-                colorTheme: "dark",
-                isTransparent: true,
-                autosize: true
-            });
-            widgetDiv.appendChild(script);
-            box.appendChild(widgetDiv);
-
-            clearTimeout(window.__tvCheck);
-            window.__tvCheck = setTimeout(() => {
-                const iframe = box.querySelector("iframe");
-                if (!iframe) {
-                    status.textContent = "TradingView iframe engellendi veya gecikti; yedek grafik gösteriliyor.";
-                    drawFallback(symbol);
-                } else {
-                    status.textContent = symbol + " TradingView mini grafiği aktif.";
-                }
-            }, 3500);
-        }
-
-        document.querySelectorAll("#symbolFilters .chip-btn").forEach(btn => {
+        document.querySelectorAll("#modeFilters .chip-btn").forEach(btn => {
             btn.addEventListener("click", () => {
-                document.querySelectorAll("#symbolFilters .chip-btn").forEach(b => b.classList.remove("active"));
+                document.querySelectorAll("#modeFilters .chip-btn").forEach(b => b.classList.remove("active"));
                 btn.classList.add("active");
-                loadTradingView(btn.dataset.symbol);
+                activeMode = btn.dataset.mode;
+                const costInput = document.getElementById("costLine");
+                if (activeMode === "gold") costInput.value = "2850";
+                else if (activeMode === "dividend") costInput.value = "150";
+                else costInput.value = "100";
+                drawChart();
             });
         });
 
+        window.addEventListener("resize", drawChart);
+        renderMovers();
         calcGoldQuick();
         calcDCA();
-        loadTradingView("BIST:XU100");
+        drawChart();
     </script>
 </body>
 </html>
