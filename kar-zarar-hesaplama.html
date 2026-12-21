@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borsa Kâr / Zarar ve Komisyon Hesaplama | FastConvert</title>
+    <meta name="description" content="Hisse alış ve satış fiyatına göre komisyon dahil net kâr/zarar, başabaş satış fiyatı ve yüzde getiri hesaplayın.">
+    <link rel="canonical" href="https://bumucan.github.io/AracKutusu/kar-zarar-hesaplama.html">
+    <meta property="og:title" content="Borsa Kâr / Zarar Hesaplama | FastConvert">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bumucan.github.io/AracKutusu/kar-zarar-hesaplama.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --card: #131b33;
+            --border: #26335c;
+            --text: #eef2ff;
+            --muted: #9aa7cc;
+            --accent: #4f46e5;
+            --accent-2: #06b6d4;
+            --ok: #10b981;
+            --bad: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: radial-gradient(circle at top, #182346, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 16, 32, 0.85);
+            backdrop-filter: blur(8px);
+        }
+        .nav {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+        .links a { color: var(--muted); text-decoration: none; margin-left: 14px; font-size: 0.92rem; }
+        .links a:hover { color: var(--text); }
+        main { max-width: 980px; margin: 28px auto; padding: 0 20px 48px; }
+        h1 { margin: 0 0 8px; font-size: 1.8rem; }
+        .sub { color: var(--muted); margin: 0 0 22px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0c1326;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .stat:last-child { border-bottom: 0; }
+        .val { font-weight: 700; }
+        .ok { color: var(--ok); }
+        .bad { color: var(--bad); }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a class="brand" href="index.html">⚡ FastConvert</a>
+            <div class="links">
+                <a href="index.html">Araçlar</a>
+                <a href="kar-zarar-hesaplama.html">Kâr / Zarar</a>
+                <a href="temettu-hesaplama.html">Temettü</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1>Kâr / Zarar ve Komisyon Hesaplama</h1>
+        <p class="sub">Alış/satış fiyatı, lot adedi ve komisyon oranıyla net BIST/hisse getirisini hesapla.</p>
+
+        <div class="grid">
+            <section class="card">
+                <div class="field">
+                    <label for="buyPrice">Alış Fiyatı (TL)</label>
+                    <input type="number" id="buyPrice" step="0.01" value="100">
+                </div>
+                <div class="field">
+                    <label for="sellPrice">Satış Fiyatı (TL)</label>
+                    <input type="number" id="sellPrice" step="0.01" value="125">
+                </div>
+                <div class="field">
+                    <label for="lots">Adet / Lot</label>
+                    <input type="number" id="lots" step="1" min="1" value="50">
+                </div>
+                <div class="field">
+                    <label for="commissionBps">Komisyon Oranı (On binde, örn: 2 = %0,2)</label>
+                    <input type="number" id="commissionBps" step="0.1" min="0" value="2">
+                </div>
+                <button type="button" onclick="calcPnL()">Hesapla</button>
+            </section>
+
+            <section class="card">
+                <div class="stat"><span>Alış Tutarı</span><span class="val" id="outBuy">-</span></div>
+                <div class="stat"><span>Satış Tutarı</span><span class="val" id="outSell">-</span></div>
+                <div class="stat"><span>Toplam Komisyon (Alış + Satış)</span><span class="val" id="outComm">-</span></div>
+                <div class="stat"><span>Net Kâr / Zarar</span><span class="val" id="outNet">-</span></div>
+                <div class="stat"><span>Net Getiri (%)</span><span class="val" id="outPct">-</span></div>
+                <div class="stat"><span>Başabaş Satış Fiyatı</span><span class="val" id="outBreakeven">-</span></div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        function fmtTL(n) {
+            return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+        }
+        function calcPnL() {
+            const buy = parseFloat(document.getElementById("buyPrice").value) || 0;
+            const sell = parseFloat(document.getElementById("sellPrice").value) || 0;
+            const lots = parseFloat(document.getElementById("lots").value) || 0;
+            const bps = parseFloat(document.getElementById("commissionBps").value) || 0;
+            const rate = bps / 10000;
+
+            const buyTotal = buy * lots;
+            const sellTotal = sell * lots;
+            const comm = (buyTotal + sellTotal) * rate;
+            const net = (sellTotal - buyTotal) - comm;
+            const pct = buyTotal > 0 ? (net / buyTotal) * 100 : 0;
+            const breakeven = (1 - rate) > 0 ? (buy * (1 + rate)) / (1 - rate) : 0;
+
+            document.getElementById("outBuy").textContent = fmtTL(buyTotal);
+            document.getElementById("outSell").textContent = fmtTL(sellTotal);
+            document.getElementById("outComm").textContent = fmtTL(comm);
+
+            const netEl = document.getElementById("outNet");
+            netEl.textContent = (net >= 0 ? "+" : "") + fmtTL(net);
+            netEl.className = "val " + (net >= 0 ? "ok" : "bad");
+
+            const pctEl = document.getElementById("outPct");
+            pctEl.textContent = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+            pctEl.className = "val " + (pct >= 0 ? "ok" : "bad");
+
+            document.getElementById("outBreakeven").textContent = fmtTL(breakeven);
+        }
+        calcPnL();
+    </script>
+</body>
+</html>

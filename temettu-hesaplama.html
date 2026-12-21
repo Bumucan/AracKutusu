@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Temettü ve Bileşik Getiri Hesaplama | FastConvert</title>
+    <meta name="description" content="Hisse başı temettü, verim, stopaj oranı ve düzenli ek alımla yıllık/çok yıllık temettü ve bileşik getiri hesaplayın.">
+    <link rel="canonical" href="https://bumucan.github.io/AracKutusu/temettu-hesaplama.html">
+    <meta property="og:title" content="Temettü ve Bileşik Getiri Hesaplama | FastConvert">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bumucan.github.io/AracKutusu/temettu-hesaplama.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💰</text></svg>">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --card: #131b33;
+            --border: #26335c;
+            --text: #eef2ff;
+            --muted: #9aa7cc;
+            --accent: #4f46e5;
+            --accent-2: #06b6d4;
+            --ok: #10b981;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: radial-gradient(circle at top, #182346, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 16, 32, 0.85);
+            backdrop-filter: blur(8px);
+        }
+        .nav {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+        .links a { color: var(--muted); text-decoration: none; margin-left: 14px; font-size: 0.92rem; }
+        .links a:hover { color: var(--text); }
+        main { max-width: 980px; margin: 28px auto; padding: 0 20px 48px; }
+        h1 { margin: 0 0 8px; font-size: 1.8rem; }
+        .sub { color: var(--muted); margin: 0 0 22px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 0.88rem; color: var(--muted); margin-bottom: 5px; }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: #0c1326;
+            color: var(--text);
+            font-size: 1rem;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+        .stat { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        .stat:last-child { border-bottom: 0; }
+        .val { font-weight: 700; }
+        .ok { color: var(--ok); }
+        .table-wrap { margin-top: 20px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: right; }
+        th:first-child, td:first-child { text-align: left; }
+        th { color: var(--muted); font-weight: 600; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a class="brand" href="index.html">⚡ FastConvert</a>
+            <div class="links">
+                <a href="index.html">Araçlar</a>
+                <a href="kar-zarar-hesaplama.html">Kâr / Zarar</a>
+                <a href="temettu-hesaplama.html">Temettü</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <h1>Temettü ve Bileşik Getiri Hesaplama</h1>
+        <p class="sub">Mevcut lot, aylık ek alım ve temettü verimiyle uzun vadeli nakit akışı ve portföy büyümesini gör.</p>
+
+        <div class="grid">
+            <section class="card">
+                <div class="field">
+                    <label for="sharePrice">Mevcut Hisse Fiyatı (TL)</label>
+                    <input type="number" id="sharePrice" step="0.01" min="0.01" value="150">
+                </div>
+                <div class="field">
+                    <label for="startLots">Başlangıç Lot / Adet</label>
+                    <input type="number" id="startLots" step="1" min="0" value="100">
+                </div>
+                <div class="field">
+                    <label for="monthlyAdd">Aylık Ek Yatırım (TL)</label>
+                    <input type="number" id="monthlyAdd" step="100" min="0" value="3000">
+                </div>
+                <div class="field">
+                    <label for="divYield">Yıllık Temettü Verimi (%)</label>
+                    <input type="number" id="divYield" step="0.1" min="0" value="5">
+                </div>
+                <div class="field">
+                    <label for="taxRate">Stopaj / Vergi Oranı (%)</label>
+                    <input type="number" id="taxRate" step="0.5" min="0" max="50" value="15">
+                </div>
+                <div class="field">
+                    <label for="priceGrowth">Yıllık Tahmini Fiyat Artışı (%)</label>
+                    <input type="number" id="priceGrowth" step="1" value="25">
+                </div>
+                <div class="field">
+                    <label for="years">Süre (Yıl)</label>
+                    <input type="number" id="years" step="1" min="1" max="40" value="5">
+                </div>
+                <div class="field">
+                    <label for="reinvest">Temettü Kullanımı</label>
+                    <select id="reinvest">
+                        <option value="yes">Hisseye geri yatır (bileşik)</option>
+                        <option value="no">Nakit çek</option>
+                    </select>
+                </div>
+                <button type="button" onclick="calcDividend()">Hesapla</button>
+            </section>
+
+            <section class="card">
+                <div class="stat"><span>Son Yıl Tahmini Net Temettü</span><span class="val ok" id="outLastDiv">-</span></div>
+                <div class="stat"><span>Toplam Net Temettü (Süre Sonu)</span><span class="val ok" id="outTotalDiv">-</span></div>
+                <div class="stat"><span>Tahmini Lot Sayısı</span><span class="val" id="outLots">-</span></div>
+                <div class="stat"><span>Tahmini Portföy Değeri</span><span class="val" id="outPortfolio">-</span></div>
+            </section>
+        </div>
+
+        <section class="card table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Yıl</th>
+                        <th>Hisse Fiyatı</th>
+                        <th>Lot</th>
+                        <th>Net Temettü</th>
+                        <th>Portföy Değeri</th>
+                    </tr>
+                </thead>
+                <tbody id="divTableBody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        function fmtTL(n) {
+            return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+        }
+        function calcDividend() {
+            let price = parseFloat(document.getElementById("sharePrice").value) || 0;
+            let lots = parseFloat(document.getElementById("startLots").value) || 0;
+            const monthlyAdd = parseFloat(document.getElementById("monthlyAdd").value) || 0;
+            const yld = (parseFloat(document.getElementById("divYield").value) || 0) / 100;
+            const tax = (parseFloat(document.getElementById("taxRate").value) || 0) / 100;
+            const growth = (parseFloat(document.getElementById("priceGrowth").value) || 0) / 100;
+            const years = Math.max(1, Math.min(40, parseInt(document.getElementById("years").value, 10) || 1));
+            const reinvest = document.getElementById("reinvest").value === "yes";
+
+            let totalNetDiv = 0;
+            let lastNetDiv = 0;
+            const rows = [];
+
+            for (let y = 1; y <= years; y++) {
+                if (price > 0 && monthlyAdd > 0) {
+                    lots += (monthlyAdd * 12) / price;
+                }
+                const grossDiv = lots * price * yld;
+                const netDiv = grossDiv * (1 - tax);
+                totalNetDiv += netDiv;
+                lastNetDiv = netDiv;
+
+                if (reinvest && price > 0) {
+                    lots += netDiv / price;
+                }
+                price = price * (1 + growth);
+                const portfolio = lots * price;
+
+                rows.push(`<tr>
+                    <td>${y}. Yıl</td>
+                    <td>${fmtTL(price)}</td>
+                    <td>${lots.toFixed(1)}</td>
+                    <td>${fmtTL(netDiv)}</td>
+                    <td>${fmtTL(portfolio)}</td>
+                </tr>`);
+            }
+
+            document.getElementById("outLastDiv").textContent = fmtTL(lastNetDiv);
+            document.getElementById("outTotalDiv").textContent = fmtTL(totalNetDiv);
+            document.getElementById("outLots").textContent = lots.toFixed(1);
+            document.getElementById("outPortfolio").textContent = fmtTL(lots * price);
+            document.getElementById("divTableBody").innerHTML = rows.join("");
+        }
+        calcDividend();
+    </script>
+</body>
+</html>

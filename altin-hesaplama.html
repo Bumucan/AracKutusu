@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Altın Hesaplama (Gram, Çeyrek, Yarım, Tam, Cumhuriyet, 22 Ayar) | FastConvert</title>
+    <meta name="description" content="Gram altın, çeyrek, yarım, tam, Cumhuriyet ve 22 ayar bilezik değerini alış-satış makası ve portföy kâr/zararı ile hesaplayın.">
+    <link rel="canonical" href="https://bumucan.github.io/AracKutusu/altin-hesaplama.html">
+    <meta property="og:title" content="Altın Hesaplama Aracı | FastConvert">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bumucan.github.io/AracKutusu/altin-hesaplama.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🪙</text></svg>">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --card: #131b33;
+            --card-2: #0f162b;
+            --border: #26335c;
+            --text: #eef2ff;
+            --muted: #9aa7cc;
+            --accent: #4f46e5;
+            --accent-2: #06b6d4;
+            --gold: #f59e0b;
+            --ok: #10b981;
+            --bad: #ef4444;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: radial-gradient(circle at top, #182346, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 16, 32, 0.88);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .nav {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+        .links { display: flex; gap: 14px; flex-wrap: wrap; }
+        .links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+        .links a:hover, .links a.active { color: var(--text); }
+        main { max-width: 1060px; margin: 28px auto; padding: 0 20px 56px; }
+        h1 { margin: 0 0 8px; font-size: 1.85rem; }
+        .sub { color: var(--muted); margin: 0 0 22px; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .card h2 { margin: 0 0 14px; font-size: 1.15rem; }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 0.86rem; color: var(--muted); margin-bottom: 5px; }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-2);
+            color: var(--text);
+            font-size: 0.98rem;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.94rem; }
+        .row:last-child { border-bottom: 0; }
+        .gold { color: var(--gold); font-weight: 700; }
+        .ok { color: var(--ok); font-weight: 700; }
+        .bad { color: var(--bad); font-weight: 700; }
+        .table-wrap { margin-top: 20px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+        th, td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.08); text-align: right; }
+        th:first-child, td:first-child { text-align: left; }
+        th { color: var(--muted); font-weight: 600; }
+        .note { margin-top: 12px; color: var(--muted); font-size: 0.82rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a class="brand" href="index.html">⚡ FastConvert</a>
+            <nav class="links">
+                <a href="index.html">Ana Sayfa</a>
+                <a href="borsa.html">Borsa İndeksi</a>
+                <a href="kar-zarar-hesaplama.html">Kâr / Zarar</a>
+                <a href="temettu-hesaplama.html">Temettü</a>
+                <a class="active" href="altin-hesaplama.html">Altın</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <h1>Altın Hesaplama &amp; Makas Analizi</h1>
+        <p class="sub">Gram, çeyrek, yarım, tam, Cumhuriyet ve 22 ayar bilezik için alış-satış makası dahil değer ve kâr/zarar.</p>
+
+        <div class="grid">
+            <section class="card">
+                <h2>Girdi Parametreleri</h2>
+                <div class="field">
+                    <label for="spotGram">Referans Gram Altın Fiyatı (TL)</label>
+                    <input type="number" id="spotGram" step="0.01" value="3200">
+                </div>
+                <div class="field">
+                    <label for="spreadPct">Alış–Satış Makası (%)</label>
+                    <input type="number" id="spreadPct" step="0.1" min="0" value="2.5">
+                </div>
+                <div class="field">
+                    <label for="goldType">Altın Türü</label>
+                    <select id="goldType">
+                        <option value="gram">Gram Altın (1.00 g)</option>
+                        <option value="ceyrek">Çeyrek Altın (~1.60 g karşılığı)</option>
+                        <option value="yarim">Yarım Altın (~3.21 g karşılığı)</option>
+                        <option value="tam">Tam Altın (~6.42 g karşılığı)</option>
+                        <option value="cumhuriyet">Cumhuriyet / Ata (~7.01 g karşılığı)</option>
+                        <option value="bilezik22">22 Ayar Bilezik (0.916 saflık)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="qty">Adet / Gram Miktarı</label>
+                    <input type="number" id="qty" step="0.01" min="0" value="5">
+                </div>
+                <div class="field">
+                    <label for="avgBuyGram">Ortalama Alış Gram Fiyatın (TL, opsiyonel)</label>
+                    <input type="number" id="avgBuyGram" step="0.01" min="0" value="2850">
+                </div>
+                <button type="button" onclick="calcGold()">Hesapla</button>
+            </section>
+
+            <section class="card">
+                <h2>Seçili Pozisyon Özeti</h2>
+                <div class="row"><span>Birim Alış (Kuyumcu/Banka)</span><span id="outUnitBuy">-</span></div>
+                <div class="row"><span>Birim Satış (Bozum)</span><span id="outUnitSell">-</span></div>
+                <div class="row"><span>Toplam Bozum Değeri</span><span class="gold" id="outTotalSell">-</span></div>
+                <div class="row"><span>Makas Kaybı (Anlık)</span><span id="outSpreadLoss">-</span></div>
+                <div class="row"><span>Tahmini Kâr / Zarar</span><span id="outPnl">-</span></div>
+                <div class="row"><span>Getiri (%)</span><span id="outPct">-</span></div>
+                <p class="note">Not: Çeyrek/yarım/tam/Cumhuriyet katsayıları piyasa referans çarpanlarıdır; işçilik ve işçilikli bilezik farkı ayrıca değişebilir.</p>
+            </section>
+        </div>
+
+        <section class="card table-wrap">
+            <h2>Tür Bazlı Birim Makas Tablosu</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tür</th>
+                        <th>Çarpan</th>
+                        <th>Alış (TL)</th>
+                        <th>Satış (TL)</th>
+                        <th>Makas Farkı (TL)</th>
+                    </tr>
+                </thead>
+                <tbody id="goldTableBody"></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        const TYPES = [
+            { key: "gram", name: "Gram Altın", factor: 1.0 },
+            { key: "ceyrek", name: "Çeyrek Altın", factor: 1.60 },
+            { key: "yarim", name: "Yarım Altın", factor: 3.21 },
+            { key: "tam", name: "Tam Altın", factor: 6.42 },
+            { key: "cumhuriyet", name: "Cumhuriyet / Ata", factor: 7.01 },
+            { key: "bilezik22", name: "22 Ayar Bilezik (1g)", factor: 0.916 }
+        ];
+
+        function fmtTL(n) {
+            return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+        }
+
+        function calcGold() {
+            const spot = parseFloat(document.getElementById("spotGram").value) || 0;
+            const spread = (parseFloat(document.getElementById("spreadPct").value) || 0) / 100;
+            const typeKey = document.getElementById("goldType").value;
+            const qty = parseFloat(document.getElementById("qty").value) || 0;
+            const avgBuy = parseFloat(document.getElementById("avgBuyGram").value) || 0;
+
+            const chosen = TYPES.find(t => t.key === typeKey) || TYPES[0];
+            const halfSpread = spread / 2;
+
+            const unitBuy = spot * chosen.factor * (1 + halfSpread);
+            const unitSell = spot * chosen.factor * (1 - halfSpread);
+            const totalBuy = unitBuy * qty;
+            const totalSell = unitSell * qty;
+            const spreadLoss = totalBuy - totalSell;
+
+            const costBasis = (avgBuy > 0 ? avgBuy : spot) * chosen.factor * qty;
+            const pnl = totalSell - costBasis;
+            const pct = costBasis > 0 ? (pnl / costBasis) * 100 : 0;
+
+            document.getElementById("outUnitBuy").textContent = fmtTL(unitBuy);
+            document.getElementById("outUnitSell").textContent = fmtTL(unitSell);
+            document.getElementById("outTotalSell").textContent = fmtTL(totalSell);
+            document.getElementById("outSpreadLoss").textContent = fmtTL(spreadLoss);
+
+            const pnlEl = document.getElementById("outPnl");
+            pnlEl.textContent = (pnl >= 0 ? "+" : "") + fmtTL(pnl);
+            pnlEl.className = pnl >= 0 ? "ok" : "bad";
+
+            const pctEl = document.getElementById("outPct");
+            pctEl.textContent = (pct >= 0 ? "+" : "") + pct.toFixed(2) + "%";
+            pctEl.className = pct >= 0 ? "ok" : "bad";
+
+            document.getElementById("goldTableBody").innerHTML = TYPES.map(t => {
+                const b = spot * t.factor * (1 + halfSpread);
+                const s = spot * t.factor * (1 - halfSpread);
+                return `<tr>
+                    <td>${t.name}</td>
+                    <td>${t.factor.toFixed(3)}</td>
+                    <td>${fmtTL(b)}</td>
+                    <td>${fmtTL(s)}</td>
+                    <td>${fmtTL(b - s)}</td>
+                </tr>`;
+            }).join("");
+        }
+
+        calcGold();
+    </script>
+</body>
+</html>

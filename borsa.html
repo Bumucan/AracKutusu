@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Borsa, Altın ve Yatırım Hesaplayıcıları | FastConvert</title>
+    <meta name="description" content="BIST kâr/zarar, temettü ve bileşik getiri, gram/çeyrek altın ve maliyet ortalaması hesaplama araçları tek merkezde.">
+    <link rel="canonical" href="https://bumucan.github.io/AracKutusu/borsa.html">
+    <meta property="og:title" content="Borsa & Altın Araçları İndeksi | FastConvert">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://bumucan.github.io/AracKutusu/borsa.html">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📊</text></svg>">
+    <style>
+        :root {
+            --bg: #0b1020;
+            --card: #131b33;
+            --card-2: #0f162b;
+            --border: #26335c;
+            --text: #eef2ff;
+            --muted: #9aa7cc;
+            --accent: #4f46e5;
+            --accent-2: #06b6d4;
+            --gold: #f59e0b;
+            --ok: #10b981;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: radial-gradient(circle at top, #182346, var(--bg) 60%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        header {
+            border-bottom: 1px solid var(--border);
+            background: rgba(11, 16, 32, 0.88);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .nav {
+            max-width: 1060px;
+            margin: 0 auto;
+            padding: 14px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .brand { color: var(--text); text-decoration: none; font-weight: 700; font-size: 1.1rem; }
+        .links { display: flex; gap: 14px; flex-wrap: wrap; }
+        .links a { color: var(--muted); text-decoration: none; font-size: 0.92rem; }
+        .links a:hover, .links a.active { color: var(--text); }
+        main { max-width: 1060px; margin: 28px auto; padding: 0 20px 56px; }
+        h1 { margin: 0 0 8px; font-size: 1.9rem; }
+        .sub { color: var(--muted); margin: 0 0 24px; }
+        .tools-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+        .tool-card {
+            display: block;
+            text-decoration: none;
+            color: var(--text);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 18px;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .tool-card:hover { transform: translateY(-2px); border-color: var(--accent-2); }
+        .tool-card .ico { font-size: 1.5rem; margin-bottom: 8px; }
+        .tool-card h2 { margin: 0 0 6px; font-size: 1.05rem; }
+        .tool-card p { margin: 0; color: var(--muted); font-size: 0.88rem; line-height: 1.4; }
+        .section-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 18px;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+        .card h3 { margin: 0 0 14px; font-size: 1.15rem; }
+        .field { margin-bottom: 12px; }
+        label { display: block; font-size: 0.86rem; color: var(--muted); margin-bottom: 5px; }
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--card-2);
+            color: var(--text);
+            font-size: 0.98rem;
+        }
+        button {
+            width: 100%;
+            padding: 11px;
+            border: 0;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-2));
+            color: #fff;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+        .row { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.94rem; }
+        .row:last-child { border-bottom: 0; }
+        .gold { color: var(--gold); font-weight: 700; }
+        .ok { color: var(--ok); font-weight: 700; }
+        .note { margin-top: 12px; color: var(--muted); font-size: 0.82rem; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="nav">
+            <a class="brand" href="index.html">⚡ FastConvert</a>
+            <nav class="links">
+                <a href="index.html">Ana Sayfa</a>
+                <a class="active" href="borsa.html">Borsa İndeksi</a>
+                <a href="kar-zarar-hesaplama.html">Kâr / Zarar</a>
+                <a href="temettu-hesaplama.html">Temettü</a>
+                <a href="altin-hesaplama.html">Altın</a>
+                <a href="enflasyon-hesaplama.html">Reel Getiri</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <h1>Borsa &amp; Yatırım Araçları İndeksi</h1>
+        <p class="sub">BIST işlemleri, temettü planlaması, altın dönüşümleri ve maliyet ortalaması için tek merkez.</p>
+
+        <section class="tools-grid">
+            <a class="tool-card" href="kar-zarar-hesaplama.html">
+                <div class="ico">📈</div>
+                <h2>Kâr / Zarar &amp; Komisyon</h2>
+                <p>Alış/satış fiyatı, lot ve komisyon dahil net getiri ve başabaş noktası.</p>
+            </a>
+            <a class="tool-card" href="temettu-hesaplama.html">
+                <div class="ico">💰</div>
+                <h2>Temettü &amp; Bileşik Getiri</h2>
+                <p>Stopaj, düzenli ek alım ve yeniden yatırım ile yıllık tablo.</p>
+            </a>
+            <a class="tool-card" href="altin-hesaplama.html">
+                <div class="ico">🪙</div>
+                <h2>Altın Çevirici &amp; Portföy</h2>
+                <p>Gram, çeyrek, yarım, tam ve ata altın çevrimi ile kâr/zarar.</p>
+            </a>
+            <a class="tool-card" href="enflasyon-hesaplama.html">
+                <div class="ico">📉</div>
+                <h2>Enflasyon &amp; Reel Getiri</h2>
+                <p>Nominal kazancın enflasyon sonrası gerçek alım gücü etkisi.</p>
+            </a>
+        </section>
+
+        <section class="section-grid">
+            <div class="card">
+                <h3>🪙 Hızlı Altın Hesaplayıcı</h3>
+                <div class="field">
+                    <label for="gramPrice">Gram Altın Fiyatı (TL)</label>
+                    <input type="number" id="gramPrice" step="0.01" value="3200">
+                </div>
+                <div class="field">
+                    <label for="gramQty">Elindeki Gram Miktarı</label>
+                    <input type="number" id="gramQty" step="0.01" value="15">
+                </div>
+                <button type="button" onclick="calcGoldQuick()">Hesapla</button>
+                <div class="row"><span>Toplam Değer</span><span class="gold" id="gTotal">-</span></div>
+                <div class="row"><span>Çeyrek Altın Karşılığı (~1.60g)</span><span id="gQuarter">-</span></div>
+                <div class="row"><span>Cumhuriyet / Ata Karşılığı (~7.01g)</span><span id="gAta">-</span></div>
+                <p class="note">Not: Standart has/kültür katsayıları yaklaşık değerdir; işçilik ve makas farkı hariçtir.</p>
+            </div>
+
+            <div class="card">
+                <h3>⚖️ Hızlı Maliyet Ortalaması (DCA)</h3>
+                <div class="field">
+                    <label for="oldLots">Mevcut Lot</label>
+                    <input type="number" id="oldLots" step="1" value="100">
+                </div>
+                <div class="field">
+                    <label for="oldAvg">Mevcut Ortalama Maliyet (TL)</label>
+                    <input type="number" id="oldAvg" step="0.01" value="140">
+                </div>
+                <div class="field">
+                    <label for="newLots">Ek Alınacak Lot</label>
+                    <input type="number" id="newLots" step="1" value="50">
+                </div>
+                <div class="field">
+                    <label for="newPrice">Ek Alım Fiyatı (TL)</label>
+                    <input type="number" id="newPrice" step="0.01" value="110">
+                </div>
+                <button type="button" onclick="calcDCA()">Ortalamayı Güncelle</button>
+                <div class="row"><span>Yeni Toplam Lot</span><span id="dcaLots">-</span></div>
+                <div class="row"><span>Yeni Ortalama Maliyet</span><span class="ok" id="dcaAvg">-</span></div>
+                <div class="row"><span>Toplam Yatırılan</span><span id="dcaTotal">-</span></div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        function fmtTL(n) {
+            return n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " TL";
+        }
+        function calcGoldQuick() {
+            const gPrice = parseFloat(document.getElementById("gramPrice").value) || 0;
+            const gQty = parseFloat(document.getElementById("gramQty").value) || 0;
+            const total = gPrice * gQty;
+            const quarterPrice = gPrice * 1.60;
+            const ataPrice = gPrice * 7.01;
+            document.getElementById("gTotal").textContent = fmtTL(total);
+            document.getElementById("gQuarter").textContent = quarterPrice > 0 ? (total / quarterPrice).toFixed(2) + " adet" : "-";
+            document.getElementById("gAta").textContent = ataPrice > 0 ? (total / ataPrice).toFixed(2) + " adet" : "-";
+        }
+        function calcDCA() {
+            const oLots = parseFloat(document.getElementById("oldLots").value) || 0;
+            const oAvg = parseFloat(document.getElementById("oldAvg").value) || 0;
+            const nLots = parseFloat(document.getElementById("newLots").value) || 0;
+            const nPrice = parseFloat(document.getElementById("newPrice").value) || 0;
+            const totLots = oLots + nLots;
+            const totCost = (oLots * oAvg) + (nLots * nPrice);
+            const newAvg = totLots > 0 ? totCost / totLots : 0;
+            document.getElementById("dcaLots").textContent = totLots.toFixed(0);
+            document.getElementById("dcaAvg").textContent = fmtTL(newAvg);
+            document.getElementById("dcaTotal").textContent = fmtTL(totCost);
+        }
+        calcGoldQuick();
+        calcDCA();
+    </script>
+</body>
+</html>
