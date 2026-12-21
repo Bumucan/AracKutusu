@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resim Sıkıştırma (Boyut Küçültme, WEBP/JPG) | FastConvert</title>
+    <meta name="description" content="Fotoğraf ve görsellerinizin çözünürlüğünü bozmadan KB/MB boyutunu küçültün. Ücretsiz, güvenli ve %100 tarayıcı içi resim sıkıştırma aracı.">
+    <meta name="keywords" content="resim sıkıştırma, fotoğraf boyutu küçültme, görsel sıkıştırma, jpg sıkıştırma, webp dönüştürme, image compressor, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/resim-sikistirma.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <meta property="og:title" content="Ücretsiz Resim Sıkıştırma ve Boyut Küçültme | FastConvert">
+    <meta property="og:description" content="Görsellerin boyutunu kalite ayarlayarak anında küçültün. WEBP ve JPG desteği, sıfır yükleme.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/resim-sikistirma.html">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert Resim Sıkıştırıcı",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/resim-sikistirma.html",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "description": "Çözünürlüğü koruyarak görsel dosya boyutunu küçülten ücretsiz tarayıcı içi araç."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-default-src="" data-default-target="">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 EN</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 %100 Tarayıcı İçi</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Tamamen Ücretsiz</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">Ücretsiz <span class="gradient-text">Resim Sıkıştırma</span></h1>
+                <p id="pageSub">Fotoğraflarının çözünürlüğünü bozmadan KB/MB boyutunu küçült. WEBP formatı en küçük boyutu verir.</p>
+            </section>
+
+            <section id="tab-resize" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="sub-card" id="imgCompressCard">
+                        <h3 data-i18n="compTitle">🗜️ Görsel Sıkıştırıcı (Boyut Küçült)</h3>
+                        <p class="helper-text" data-i18n="compDesc">Çözünürlüğü bozmadan kaliteyi düşürerek MB/KB küçült. WEBP en küçük boyutu verir.</p>
+                        <input type="file" id="compressInput" accept="image/*" class="styled-input" style="margin-bottom:10px;">
+                        <div class="video-tools" style="display:grid;">
+                            <div class="vt-item">
+                                <label><span data-i18n="lblQualityPct">Kalite</span>: <strong id="compQualityVal">70%</strong></label>
+                                <input type="range" id="compQuality" min="10" max="95" value="70" oninput="document.getElementById('compQualityVal').innerText=this.value+'%'" style="width:100%; margin-top:6px;">
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblFormat">Çıktı Formatı</label>
+                                <select id="compFmt">
+                                    <option value="image/webp">WEBP (En Küçük)</option>
+                                    <option value="image/jpeg">JPG</option>
+                                </select>
+                            </div>
+                            <div class="vt-item" style="display:flex; align-items:end;">
+                                <button type="button" class="btn-convert full" onclick="compressImageNow()" data-i18n="btnCompressGo">Sıkıştır ve İndir</button>
+                            </div>
+                        </div>
+                        <div class="mini-status" id="compressStatus"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">Tüm Araçlar</a>
+                    <a href="gorsel-boyutlandirici.html">Görsel Boyutlandırma</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                    <a href="mp4-to-gif.html">MP4 → GIF</a>
+                    <a href="qr-kod-olusturucu.html">QR Oluşturucu</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

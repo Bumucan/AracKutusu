@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MP4 to GIF Converter (Free, Fast &amp; FPS/Quality Control) | FastConvert</title>
+    <meta name="description" content="Convert MP4 to GIF online for free directly in your browser. Customize FPS (10–20), resolution (360–720p), color palette, and preview the first 3 seconds before downloading. 100% private, zero uploads.">
+    <meta name="keywords" content="mp4 to gif, convert mp4 to gif, free gif converter, mp4 gif yapma, video to gif, online gif maker, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/mp4-to-gif.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="MP4 to GIF Converter — Custom FPS, Quality &amp; Preview | FastConvert">
+    <meta property="og:description" content="Turn MP4 videos into optimized GIFs locally in your browser. Control FPS, width, colors &amp; preview before download. Zero uploads.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/mp4-to-gif.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="MP4 to GIF Converter | FastConvert">
+    <meta name="twitter:description" content="Free client-side MP4 to GIF converter with FPS, resolution, and palette controls.">
+
+    <!-- Google Rich Results (Schema.org) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert MP4 to GIF Converter",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/mp4-to-gif.html",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Free browser-based MP4 to GIF converter with FPS, width, color palette control and 3-second preview. 100% client-side."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+</head>
+<body data-default-src="mp4" data-default-target="gif">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 TR</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 100% Client-Side</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Free Forever</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">MP4 to <span class="gradient-text">GIF Converter</span></h1>
+                <p id="pageSub">Turn MP4 videos into lightweight, high-quality GIFs directly in your browser. Customize FPS, resolution, colors &amp; preview — zero uploads.</p>
+            </section>
+
+            <section id="tab-convert" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept="video/*,.mp4,.webm,.mov,.mkv,.avi" hidden>
+                        <div class="drop-circle">🎞️</div>
+                        <h2 data-i18n="dropTitle">Drop your MP4 file here or click to browse</h2>
+                        <p data-i18n="dropSub">MP4, WEBM, MOV, MKV, AVI — 100% local conversion</p>
+                        <button type="button" class="btn-browse" data-i18n="btnBrowse">Choose File</button>
+                    </div>
+
+                    <div class="warn-box" id="sizeWarnBox" style="display:none;"></div>
+                    <div class="warn-box" id="fontWarnBox" style="display:none;"></div>
+
+                    <div class="file-row" id="fileRow" style="display:none;">
+                        <div class="file-meta">
+                            <div class="file-badge" id="srcExtBadge">MP4</div>
+                            <div class="file-details">
+                                <div class="file-name" id="fileName">video.mp4</div>
+                                <div class="file-size" id="fileSize">0.00 MB</div>
+                            </div>
+                        </div>
+
+                        <div class="convert-actions">
+                            <span class="convert-label" data-i18n="targetLabel">To:</span>
+                            <div class="picker-wrapper" id="pickerWrapper">
+                                <button type="button" class="picker-trigger" id="pickerTrigger" onclick="toggleFormatMenu(event)">
+                                    <span id="selectedFormatLabel">GIF</span><span class="chevron">▾</span>
+                                </button>
+                                <div class="format-popover" id="formatPopover">
+                                    <div class="popover-search">
+                                        <input type="text" id="formatSearch" placeholder="🔍 Search format..." oninput="filterFormats()">
+                                    </div>
+                                    <div class="popover-body">
+                                        <div class="popover-cats" id="popoverCats"></div>
+                                        <div class="popover-grid" id="popoverGrid"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="btnConvert">🔄 Convert</button>
+                            <button type="button" class="btn-icon-close" onclick="resetTool()">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="video-tools" id="videoTools" style="display:none;">
+                        <div class="vt-item">
+                            <label data-i18n="lblTargetSize">Target Size (Discord/WA)</label>
+                            <select id="targetSizeMB">
+                                <option value="none" data-i18n="tsNone">No Limit (Auto)</option>
+                                <option value="9.5">Under 10 MB (Discord Free)</option>
+                                <option value="15">Under 16 MB (WhatsApp)</option>
+                                <option value="24">Under 25 MB (Discord/Mail)</option>
+                            </select>
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblQuality">Resolution</label>
+                            <select id="videoQuality" onchange="onQualityChange()">
+                                <option value="orig" data-i18n="qOrig">Original</option>
+                                <option value="480">480p (Fast)</option>
+                                <option value="720">720p (HD)</option>
+                                <option value="1080">1080p (Full HD ★)</option>
+                            </select>
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblStart">Trim Start (sec)</label>
+                            <input type="number" id="trimStart" min="0" placeholder="0">
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblEnd">Trim End (sec)</label>
+                            <input type="number" id="trimEnd" min="0" placeholder="Full">
+                        </div>
+                    </div>
+
+                    <div class="gif-tools" id="gifTools" style="display:none;">
+                        <div class="gif-grid">
+                            <div class="vt-item">
+                                <label data-i18n="lblGifFps">FPS (Smoothness)</label>
+                                <select id="gifFps">
+                                    <option value="10">10 FPS (Smallest)</option>
+                                    <option value="12">12 FPS</option>
+                                    <option value="15" selected>15 FPS (Recommended)</option>
+                                    <option value="20">20 FPS (Smoother)</option>
+                                </select>
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblGifScale">Width (Resolution)</label>
+                                <select id="gifScale">
+                                    <option value="360">360px (Small)</option>
+                                    <option value="480" selected>480px (Recommended)</option>
+                                    <option value="720">720px (High)</option>
+                                </select>
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblGifColors">Colors / Quality</label>
+                                <select id="gifColors">
+                                    <option value="64">Low (64 colors)</option>
+                                    <option value="128" selected>Medium (128 colors)</option>
+                                    <option value="256">High (256 colors)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="gif-note" data-i18n="gifNote">💡 Tip: Lowering FPS, resolution, and colors reduces smoothness and sharpness, but significantly shrinks file size (MB).</p>
+                        <button type="button" class="btn-secondary full" id="gifPreviewBtn" onclick="previewGifNow()" data-i18n="btnGifPreview">👁️ Generate Preview (First 3s)</button>
+                        <div id="gifPreviewWrap" style="display:none; margin-top:10px; text-align:center;">
+                            <img id="gifPreviewImg" alt="GIF Preview" style="max-width:100%; border-radius:10px; border:1px solid var(--border);">
+                            <div class="mini-status" id="gifPreviewInfo" style="margin-top:6px;"></div>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap" id="progressArea" style="display:none;">
+                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                        <div class="status-line"><span id="statusText">Preparing...</span><span id="statusPct">0%</span></div>
+                    </div>
+
+                    <div class="result-wrap" id="resultArea" style="display:none;">
+                        <div class="result-info"><span class="success-dot">✓</span><span id="doneText" data-i18n="doneMsg">Conversion completed!</span></div>
+                        <div class="result-buttons">
+                            <a id="downloadLink" class="btn-download" download data-i18n="btnDownload">⬇️ Download</a>
+                            <button type="button" class="btn-share" onclick="shareSite()" data-i18n="btnShare">🔗 Share</button>
+                            <button type="button" class="btn-secondary" onclick="resetTool()" data-i18n="btnNew">New File</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">All Tools</a>
+                    <a href="mp4-to-webm.html">MP4 → WEBM</a>
+                    <a href="webm-to-mp4.html">WEBM → MP4</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — All rights reserved. | Unauthorized copying or reproduction is prohibited.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -77,6 +77,11 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; display: fl
 .vt-item label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
 .vt-item select, .vt-item input { width: 100%; background: #191d2e; color: #fff; border: 1px solid rgba(255,255,255,0.12); padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; }
 
+/* GIF Ayarları Paneli */
+.gif-tools { margin-top: 12px; padding: 12px 14px; background: #10131e; border: 1px solid var(--border); border-radius: 12px; }
+.gif-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.gif-note { font-size: 0.8rem; color: #cbd5e1; margin: 10px 0; line-height: 1.45; }
+
 .picker-wrapper { position: relative; }
 .picker-trigger { min-width: 106px; background: #0b0d14; color: #fff; border: 1px solid rgba(255,255,255,0.18); padding: 9px 12px; border-radius: 9px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .format-popover { display: none; position: absolute; right: 0; top: calc(100% + 8px); width: 380px; max-width: 92vw; background: #141724; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; box-shadow: 0 24px 64px rgba(0,0,0,0.65); z-index: 100; overflow: hidden; }
@@ -121,5 +126,25 @@ body { background: var(--bg); color: var(--text); min-height: 100vh; display: fl
 .modal-actions { display: flex; justify-content: center; gap: 10px; }
 
 footer { text-align: center; padding: 18px; color: #6b7280; font-size: 0.82rem; border-top: 1px solid var(--border); }
-@media (max-width: 1060px) { .page-layout { grid-template-columns: 1fr; } .side-ad { display: none; } }
-@media (max-width: 640px) { .popover-body { grid-template-columns: 1fr; } .popover-cats { flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); } }
+
+@media (max-width: 1060px) {
+    .page-layout { grid-template-columns: 1fr; }
+    .side-ad { display: none; }
+}
+
+@media (max-width: 640px) {
+    .popover-body { grid-template-columns: 1fr; }
+    .popover-cats { flex-direction: row; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .format-popover.open {
+        position: fixed;
+        left: 50%;
+        top: 50%;
+        right: auto;
+        transform: translate(-50%, -50%);
+        width: calc(100vw - 24px);
+        max-width: 380px;
+        max-height: 80vh;
+        overflow-y: auto;
+        z-index: 300;
+    }
+}

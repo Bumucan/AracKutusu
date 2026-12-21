@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discord 10MB / WhatsApp Video Sıkıştırma (Ücretsiz) | FastConvert</title>
+    <meta name="description" content="Videolarınızı Discord (10MB / 25MB) ve WhatsApp (16MB) limitlerine uygun şekilde ücretsiz sıkıştırın. Dosyalarınız sunucuya yüklenmez, %100 tarayıcıda işlenir.">
+    <meta name="keywords" content="discord video sıkıştırma, 10mb video küçültme, whatsapp video küçültme, video boyutu küçültme, discord video compressor, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/discord-video-sikistirma.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <meta property="og:title" content="Discord 10MB &amp; WhatsApp Video Sıkıştırma | FastConvert">
+    <meta property="og:description" content="Videonuzu tek tıkla 10 MB, 16 MB veya 25 MB altına düşürün. %100 gizli, sıfır yükleme.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/discord-video-sikistirma.html">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert Discord Video Sıkıştırıcı",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/discord-video-sikistirma.html",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "description": "Discord 10MB, WhatsApp 16MB ve E-posta 25MB limitlerine göre video küçülten ücretsiz tarayıcı içi araç."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.11.6/dist/ffmpeg.min.js"></script>
+</head>
+<body data-default-src="mp4" data-default-target="mp4">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 EN</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 %100 Tarayıcı İçi</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Tamamen Ücretsiz</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">Discord <span class="gradient-text">10MB Video Sıkıştırma</span></h1>
+                <p id="pageSub">Videolarını Discord (10MB), WhatsApp (16MB) veya E-posta (25MB) limitine göre tarayıcında küçült.</p>
+            </section>
+
+            <section id="tab-convert" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept="video/*" hidden>
+                        <div class="drop-circle">🎬</div>
+                        <h2 data-i18n="dropTitle">Videonu buraya sürükle veya seç</h2>
+                        <p data-i18n="dropSub">MP4, MOV, WEBM, MKV, AVI — %100 tarayıcı içi sıkıştırma</p>
+                        <button type="button" class="btn-browse" data-i18n="btnBrowse">Video Seç</button>
+                    </div>
+
+                    <div class="warn-box" id="sizeWarnBox" style="display:none;"></div>
+                    <div class="warn-box" id="fontWarnBox" style="display:none;"></div>
+
+                    <div class="file-row" id="fileRow" style="display:none;">
+                        <div class="file-meta">
+                            <div class="file-badge" id="srcExtBadge">MP4</div>
+                            <div class="file-details">
+                                <div class="file-name" id="fileName">video.mp4</div>
+                                <div class="file-size" id="fileSize">0.00 MB</div>
+                            </div>
+                        </div>
+                        <div class="convert-actions">
+                            <span class="convert-label" data-i18n="targetLabel">Hedef:</span>
+                            <div class="picker-wrapper" id="pickerWrapper">
+                                <button type="button" class="picker-trigger" id="pickerTrigger" onclick="toggleFormatMenu(event)">
+                                    <span id="selectedFormatLabel">MP4</span><span class="chevron">▾</span>
+                                </button>
+                                <div class="format-popover" id="formatPopover">
+                                    <div class="popover-search">
+                                        <input type="text" id="formatSearch" placeholder="🔍 Format ara..." oninput="filterFormats()">
+                                    </div>
+                                    <div class="popover-body">
+                                        <div class="popover-cats" id="popoverCats"></div>
+                                        <div class="popover-grid" id="popoverGrid"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="btnConvert">🔄 Sıkıştır</button>
+                            <button type="button" class="btn-icon-close" onclick="resetTool()">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="video-tools" id="videoTools" style="display:grid;">
+                        <div class="vt-item">
+                            <label data-i18n="lblTargetSize">Hedef Boyut (Discord/WA)</label>
+                            <select id="targetSizeMB">
+                                <option value="9.5" selected>10 MB Altı (Discord Ücretsiz)</option>
+                                <option value="15">16 MB Altı (WhatsApp)</option>
+                                <option value="24">25 MB Altı (Discord/Mail)</option>
+                                <option value="none" data-i18n="tsNone">Limitsiz (Otomatik)</option>
+                            </select>
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblQuality">Çözünürlük</label>
+                            <select id="videoQuality" onchange="onQualityChange()">
+                                <option value="orig" data-i18n="qOrig">Orijinal</option>
+                                <option value="480">480p (Hızlı)</option>
+                                <option value="720" selected>720p (HD)</option>
+                                <option value="1080">1080p (Full HD ★)</option>
+                            </select>
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblStart">Başlangıç (sn)</label>
+                            <input type="number" id="trimStart" min="0" placeholder="0">
+                        </div>
+                        <div class="vt-item">
+                            <label data-i18n="lblEnd">Bitiş (sn)</label>
+                            <input type="number" id="trimEnd" min="0" placeholder="Tümü">
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap" id="progressArea" style="display:none;">
+                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                        <div class="status-line"><span id="statusText">Hazırlanıyor...</span><span id="statusPct">0%</span></div>
+                    </div>
+
+                    <div class="result-wrap" id="resultArea" style="display:none;">
+                        <div class="result-info"><span class="success-dot">✓</span><span id="doneText" data-i18n="doneMsg">Sıkıştırma tamamlandı!</span></div>
+                        <div class="result-buttons">
+                            <a id="downloadLink" class="btn-download" download data-i18n="btnDownload">⬇️ İndir</a>
+                            <button type="button" class="btn-share" onclick="shareSite()" data-i18n="btnShare">🔗 Paylaş</button>
+                            <button type="button" class="btn-secondary" onclick="resetTool()" data-i18n="btnNew">Yeni Dosya</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">Tüm Araçlar</a>
+                    <a href="mp4-to-gif.html">MP4 → GIF</a>
+                    <a href="mp4-to-webm.html">MP4 → WEBM</a>
+                    <a href="webm-to-mp4.html">WEBM → MP4</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

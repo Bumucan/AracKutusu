@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPTX to PDF (PowerPoint Sunumunu PDF Yap, Ücretsiz) | FastConvert</title>
+    <meta name="description" content="PowerPoint (.pptx) sunumlarınızı ücretsiz ve güvenli şekilde PDF veya TXT formatına dönüştürün. Dosyalarınız sunucuya yüklenmez, %100 tarayıcı içi.">
+    <meta name="keywords" content="pptx to pdf, powerpoint to pdf, pptx pdf çevirme, slayt pdf yapma, sunum pdf çevirici, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/pptx-to-pdf.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <meta property="og:title" content="Ücretsiz PPTX to PDF (PowerPoint → PDF) Çevirici | FastConvert">
+    <meta property="og:description" content="PPTX sunumlarınızdaki metinleri sunucuya yüklemeden PDF, TXT veya JSON formatına çevirin.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/pptx-to-pdf.html">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert PPTX to PDF",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/pptx-to-pdf.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "description": "PowerPoint (PPTX) dosyalarını tarayıcı içinde PDF, TXT veya JSON formatına dönüştüren ücretsiz araç."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body data-default-src="pptx" data-default-target="pdf">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 EN</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 %100 Tarayıcı İçi</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Tamamen Ücretsiz</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">PPTX to <span class="gradient-text">PDF Çevirici</span></h1>
+                <p id="pageSub">PowerPoint (.pptx) sunumlarını sunucuya yüklemeden tarayıcında PDF, TXT veya JSON formatına dönüştür.</p>
+            </section>
+
+            <section id="tab-convert" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept=".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden>
+                        <div class="drop-circle">📊</div>
+                        <h2 data-i18n="dropTitle">PowerPoint (.pptx) dosyanı buraya sürükle veya seç</h2>
+                        <p data-i18n="dropSub">PPTX → PDF, TXT, JSON — %100 tarayıcı içi dönüştürme</p>
+                        <button type="button" class="btn-browse" data-i18n="btnBrowse">Dosya Seç</button>
+                    </div>
+
+                    <div class="warn-box" id="sizeWarnBox" style="display:none;"></div>
+                    <div class="warn-box" id="fontWarnBox" style="display:none;"></div>
+
+                    <div class="file-row" id="fileRow" style="display:none;">
+                        <div class="file-meta">
+                            <div class="file-badge" id="srcExtBadge">PPTX</div>
+                            <div class="file-details">
+                                <div class="file-name" id="fileName">sunum.pptx</div>
+                                <div class="file-size" id="fileSize">0.00 MB</div>
+                            </div>
+                        </div>
+
+                        <div class="convert-actions">
+                            <span class="convert-label" data-i18n="targetLabel">Hedef:</span>
+                            <div class="picker-wrapper" id="pickerWrapper">
+                                <button type="button" class="picker-trigger" id="pickerTrigger" onclick="toggleFormatMenu(event)">
+                                    <span id="selectedFormatLabel">PDF</span><span class="chevron">▾</span>
+                                </button>
+                                <div class="format-popover" id="formatPopover">
+                                    <div class="popover-search">
+                                        <input type="text" id="formatSearch" placeholder="🔍 Format ara..." oninput="filterFormats()">
+                                    </div>
+                                    <div class="popover-body">
+                                        <div class="popover-cats" id="popoverCats"></div>
+                                        <div class="popover-grid" id="popoverGrid"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="btnConvert">🔄 Dönüştür</button>
+                            <button type="button" class="btn-icon-close" onclick="resetTool()">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap" id="progressArea" style="display:none;">
+                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                        <div class="status-line"><span id="statusText">Hazırlanıyor...</span><span id="statusPct">0%</span></div>
+                    </div>
+
+                    <div class="result-wrap" id="resultArea" style="display:none;">
+                        <div class="result-info"><span class="success-dot">✓</span><span id="doneText" data-i18n="doneMsg">Dönüştürme tamamlandı!</span></div>
+                        <div class="result-buttons">
+                            <a id="downloadLink" class="btn-download" download data-i18n="btnDownload">⬇️ İndir</a>
+                            <button type="button" class="btn-share" onclick="shareSite()" data-i18n="btnShare">🔗 Paylaş</button>
+                            <button type="button" class="btn-secondary" onclick="resetTool()" data-i18n="btnNew">Yeni Dosya</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">Tüm Araçlar</a>
+                    <a href="word-to-pdf.html">Word → PDF</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                    <a href="mp4-to-gif.html">MP4 → GIF</a>
+                    <a href="resim-sikistirma.html">Resim Sıkıştırma</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

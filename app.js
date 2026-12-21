@@ -12,6 +12,9 @@ const I18N = {
         btnBrowse: "Choose File", targetLabel: "To:", btnConvert: "🔄 Convert",
         lblTargetSize: "Target Size (Discord/WA)", tsNone: "No Limit (Auto)",
         lblQuality: "Resolution", qOrig: "Original", lblStart: "Trim Start (sec)", lblEnd: "Trim End (sec)",
+        lblGifFps: "FPS (Smoothness)", lblGifScale: "Width (Resolution)", lblGifColors: "Colors / Quality",
+        gifNote: "💡 Tip: Lowering FPS, resolution, and colors reduces smoothness and sharpness, but significantly shrinks file size (MB).",
+        btnGifPreview: "👁️ Generate Preview (First 3s)",
         doneMsg: "Conversion completed!", btnDownload: "⬇️ Download", btnShare: "🔗 Share", btnNew: "New File",
         pdfMergeTitle: "📑 Merge PDFs", pdfMergeDesc: "Select 2 or more PDF files to combine them into one PDF.", btnMergePdf: "Merge & Download PDF",
         pdfSplitTitle: "✂️ Split / Extract Pages", pdfSplitDesc: "Upload one PDF and type pages (e.g. 1-3 or 1,3,5).", btnSplitPdf: "Extract & Download PDF",
@@ -40,6 +43,9 @@ const I18N = {
         btnBrowse: "Dosya Seç", targetLabel: "Hedef:", btnConvert: "🔄 Dönüştür",
         lblTargetSize: "Hedef Boyut (Discord/WA)", tsNone: "Limitsiz (Otomatik)",
         lblQuality: "Çözünürlük", qOrig: "Orijinal", lblStart: "Başlangıç (sn)", lblEnd: "Bitiş (sn)",
+        lblGifFps: "FPS (Akıcılık)", lblGifScale: "Genişlik (Çözünürlük)", lblGifColors: "Renk / Kalite",
+        gifNote: "💡 İpucu: GIF'e dönüştürürken FPS ve kalite (çözünürlük/renk) değerlerini düşürürseniz görüntü akıcılığı ve netliği azalır, ancak dosya boyutu (MB) önemli ölçüde küçülür.",
+        btnGifPreview: "👁️ Önizleme Oluştur (İlk 3 sn)",
         doneMsg: "Dönüştürme tamamlandı!", btnDownload: "⬇️ İndir", btnShare: "🔗 Paylaş", btnNew: "Yeni Dosya",
         pdfMergeTitle: "📑 PDF Birleştir", pdfMergeDesc: "2 veya daha fazla PDF dosyasını seçip tek PDF yap.", btnMergePdf: "Birleştir ve İndir",
         pdfSplitTitle: "✂️ PDF Böl / Sayfa Ayır", pdfSplitDesc: "Bir PDF seç ve istediğin sayfaları yaz (örn: 1-3 veya 1,3,5).", btnSplitPdf: "Ayır ve İndir",
@@ -74,6 +80,7 @@ let activeCategory = "Video";
 let ffmpeg = null;
 let unlocked1080p = false;
 let hdTimer = null;
+let pdfFontBase64 = null;
 
 function switchMainTab(tabId, btn) {
     document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
@@ -150,6 +157,13 @@ function getAllowedTargets(ext, mime) {
     return { "Document": ["txt", "json", "pdf"].filter(f => f !== ext) };
 }
 
+function updateToolPanels() {
+    const vt = document.getElementById('videoTools');
+    const gt = document.getElementById('gifTools');
+    if (vt) vt.style.display = VIDEO_EXTS.includes(selectedTarget) ? 'grid' : 'none';
+    if (gt) gt.style.display = (selectedTarget === 'gif') ? 'block' : 'none';
+}
+
 async function handleFile(file) {
     currentFile = file;
     const ext = file.name.split('.').pop().toLowerCase();
@@ -161,6 +175,8 @@ async function handleFile(file) {
     document.getElementById('fileRow').style.display = 'flex';
     document.getElementById('resultArea').style.display = 'none';
     document.getElementById('progressArea').style.display = 'none';
+    const gpw = document.getElementById('gifPreviewWrap');
+    if (gpw) gpw.style.display = 'none';
 
     allowedCategories = getAllowedTargets(ext, file.type || "");
     activeCategory = Object.keys(allowedCategories)[0];
@@ -169,15 +185,14 @@ async function handleFile(file) {
     selectedTarget = (pageDefault && allAllowed.includes(pageDefault)) ? pageDefault : allowedCategories[activeCategory][0];
 
     document.getElementById('selectedFormatLabel').innerText = selectedTarget.toUpperCase();
-    document.getElementById('videoTools').style.display = VIDEO_EXTS.includes(selectedTarget) ? 'grid' : 'none';
+    updateToolPanels();
     updateWarnings(); renderCategories(); renderFormatGrid();
 }
 
 function updateWarnings() {
     const sb = document.getElementById('sizeWarnBox'), fb = document.getElementById('fontWarnBox'), t = I18N[currentLang];
     if (sb) { sb.style.display = (currentFile && currentFile.size > 300 * 1024 * 1024) ? 'block' : 'none'; sb.innerText = t.sizeWarn; }
-    const srcExt = currentFile ? currentFile.name.split('.').pop().toLowerCase() : "";
-    if (fb) { fb.style.display = (currentFile && selectedTarget === "pdf" && !IMAGE_EXTS.includes(srcExt)) ? 'block' : 'none'; fb.innerText = t.fontWarn; }
+    if (fb) fb.style.display = 'none';
 }
 
 function onQualityChange() { if (document.getElementById('videoQuality').value === "1080" && !unlocked1080p) open1080pModal(); }
@@ -203,7 +218,13 @@ function renderFormatGrid(q = "") {
     const items = q ? [...new Set(Object.values(allowedCategories).flat().filter(f => f.includes(q)))] : (allowedCategories[activeCategory] || []);
     items.forEach(ext => {
         const b = document.createElement('button'); b.type = 'button'; b.className = 'fmt-btn' + (ext === selectedTarget ? ' selected' : ''); b.innerText = ext.toUpperCase();
-        b.onclick = () => { selectedTarget = ext; document.getElementById('selectedFormatLabel').innerText = ext.toUpperCase(); popover.classList.remove('open'); document.getElementById('videoTools').style.display = VIDEO_EXTS.includes(ext) ? 'grid' : 'none'; updateWarnings(); };
+        b.onclick = () => {
+            selectedTarget = ext;
+            document.getElementById('selectedFormatLabel').innerText = ext.toUpperCase();
+            popover.classList.remove('open');
+            updateToolPanels();
+            updateWarnings();
+        };
         g.appendChild(b);
     });
 }
@@ -240,9 +261,63 @@ function buildFFmpegArgs(inName, outName, targetExt) {
         else if (["mp4", "m4v", "mov"].includes(targetExt)) args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac');
         else if (targetExt === "wmv") args.push('-c:v', 'wmv2', '-c:a', 'wmav2');
         else if (targetExt === "flv") args.push('-c:v', 'flv1', '-c:a', 'mp3');
-    } else if (targetExt === "wma") { args.push('-c:a', 'wmav2'); }
+    } else if (targetExt === "gif") {
+        const fps = document.getElementById('gifFps')?.value || "15";
+        const scale = document.getElementById('gifScale')?.value || "480";
+        const colors = document.getElementById('gifColors')?.value || "128";
+        args.push('-vf', `fps=${fps},scale=${scale}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=${colors}[p];[s1][p]paletteuse=dither=bayer`);
+    } else if (targetExt === "wma") {
+        args.push('-c:a', 'wmav2');
+    }
     args.push(outName);
     return args;
+}
+
+async function previewGifNow() {
+    if (!currentFile) return;
+    const btn = document.getElementById('gifPreviewBtn');
+    const wrap = document.getElementById('gifPreviewWrap');
+    const img = document.getElementById('gifPreviewImg');
+    const info = document.getElementById('gifPreviewInfo');
+    const srcExt = currentFile.name.split('.').pop().toLowerCase();
+
+    btn.disabled = true;
+    info.innerText = currentLang === "tr" ? "Önizleme hazırlanıyor..." : "Generating preview...";
+    wrap.style.display = 'block';
+
+    try {
+        if (typeof SharedArrayBuffer === "undefined") throw new Error("Missing COOP/COEP headers.");
+        const { createFFmpeg, fetchFile } = FFmpeg;
+        if (!ffmpeg) {
+            ffmpeg = createFFmpeg({ log: false });
+            await ffmpeg.load();
+        }
+        const fps = document.getElementById('gifFps')?.value || "15";
+        const scale = document.getElementById('gifScale')?.value || "480";
+        const colors = document.getElementById('gifColors')?.value || "128";
+        const inF = "prev_in." + srcExt, outF = "prev_out.gif";
+
+        ffmpeg.FS('writeFile', inF, await fetchFile(currentFile));
+        await ffmpeg.run(
+            '-i', inF, '-t', '3',
+            '-vf', `fps=${fps},scale=${scale}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=${colors}[p];[s1][p]paletteuse=dither=bayer`,
+            outF
+        );
+        const data = ffmpeg.FS('readFile', outF);
+        ffmpeg.FS('unlink', inF);
+        ffmpeg.FS('unlink', outF);
+
+        const blob = new Blob([data.buffer], { type: 'image/gif' });
+        img.src = URL.createObjectURL(blob);
+        const kb = (blob.size / 1024).toFixed(0);
+        info.innerText = currentLang === "tr"
+            ? `✓ İlk 3 sn önizleme: ${kb} KB (${fps} FPS, ${scale}px, ${colors} renk)`
+            : `✓ First 3s preview: ${kb} KB (${fps} FPS, ${scale}px, ${colors} colors)`;
+    } catch (err) {
+        info.innerText = "Error: " + err.message;
+    } finally {
+        btn.disabled = false;
+    }
 }
 
 async function startConversion() {
@@ -260,7 +335,7 @@ async function startConversion() {
         if (["xlsx", "xls", "csv"].includes(srcExt)) { finishConversion(await convertFromExcel(currentFile, targetExt), outName); return; }
         if ((IMAGE_EXTS.includes(srcExt) || currentFile.type.startsWith("image/")) && targetExt === "pdf") { finishConversion(await imageToPDF(currentFile), outName); return; }
         if (["png", "jpg", "webp", "bmp"].includes(targetExt) && (IMAGE_EXTS.includes(srcExt) || currentFile.type.startsWith("image/"))) { finishConversion(await convertImageCanvas(currentFile, targetExt), outName); return; }
-        if (["txt", "md", "json", "csv", "srt", "vtt"].includes(srcExt) && targetExt === "pdf") { finishConversion(textToPDF(await currentFile.text()), outName); return; }
+        if (["txt", "md", "json", "csv", "srt", "vtt"].includes(srcExt) && targetExt === "pdf") { finishConversion(await textToPDF(await currentFile.text()), outName); return; }
         if (["srt", "vtt", "txt", "json"].includes(targetExt) && ["srt", "vtt", "txt", "json", "md", "csv"].includes(srcExt)) {
             const text = await currentFile.text(); let res = text;
             if (targetExt === "vtt" && srcExt === "srt") res = "WEBVTT\n\n" + text.replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, "$1.$2");
@@ -300,7 +375,7 @@ async function convertFromDocx(file, targetExt) {
     const buf = await file.arrayBuffer();
     if (targetExt === "html") return new Blob([(await mammoth.convertToHtml({ arrayBuffer: buf })).value], { type: "text/html;charset=utf-8" });
     const txt = (await mammoth.extractRawText({ arrayBuffer: buf })).value;
-    return targetExt === "pdf" ? textToPDF(txt) : new Blob([txt], { type: "text/plain;charset=utf-8" });
+    return targetExt === "pdf" ? await textToPDF(txt) : new Blob([txt], { type: "text/plain;charset=utf-8" });
 }
 async function convertFromPptx(file, targetExt) {
     const zip = await JSZip.loadAsync(await file.arrayBuffer());
@@ -308,7 +383,7 @@ async function convertFromPptx(file, targetExt) {
     const slides = [];
     for (const s of files) slides.push(`--- ${s.replace("ppt/slides/", "")} ---\n${[...(await zip.files[s].async("text")).matchAll(/<a:t>(.*?)<\/a:t>/g)].map(m => m[1]).join(" ")}`);
     const combined = slides.join("\n\n");
-    return targetExt === "pdf" ? textToPDF(combined) : new Blob([targetExt === "json" ? JSON.stringify({ slides }, null, 2) : combined], { type: "text/plain;charset=utf-8" });
+    return targetExt === "pdf" ? await textToPDF(combined) : new Blob([targetExt === "json" ? JSON.stringify({ slides }, null, 2) : combined], { type: "text/plain;charset=utf-8" });
 }
 async function convertFromExcel(file, targetExt) {
     const wb = XLSX.read(await file.arrayBuffer(), { type: "array" }), sh = wb.Sheets[wb.SheetNames[0]];
@@ -316,7 +391,50 @@ async function convertFromExcel(file, targetExt) {
     if (targetExt === "html") return new Blob([XLSX.utils.sheet_to_html(sh)], { type: "text/html;charset=utf-8" });
     return new Blob([XLSX.utils.sheet_to_csv(sh)], { type: "text/csv;charset=utf-8" });
 }
-function textToPDF(text) { const { jsPDF } = window.jspdf, doc = new jsPDF(); doc.text(doc.splitTextToSize(text, 180), 15, 20); return doc.output("blob"); }
+
+async function loadUtf8Font(doc) {
+    try {
+        if (!pdfFontBase64) {
+            const fontUrl = "https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/fonts/Roboto/Roboto-Regular.ttf";
+            const res = await fetch(fontUrl);
+            if (!res.ok) throw new Error("Font download failed");
+            const buf = await res.arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            let binary = "";
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            pdfFontBase64 = btoa(binary);
+        }
+        doc.addFileToVFS("Roboto-Regular.ttf", pdfFontBase64);
+        doc.addFont("Roboto-Regular.ttf", "Roboto", "normal");
+        doc.setFont("Roboto", "normal");
+    } catch (e) {
+        console.warn("UTF-8 font yüklenemedi, varsayılan font kullanılacak:", e);
+    }
+}
+
+async function textToPDF(text) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation: "p", unit: "mm", format: "a4" });
+    await loadUtf8Font(doc);
+    doc.setFontSize(11);
+
+    const lines = doc.splitTextToSize(text, 180);
+    let y = 20;
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    for (let i = 0; i < lines.length; i++) {
+        if (y > pageHeight - 15) {
+            doc.addPage();
+            y = 20;
+        }
+        doc.text(lines[i], 15, y);
+        y += 6;
+    }
+    return doc.output("blob");
+}
+
 function imageToPDF(file) {
     return new Promise(resolve => {
         const r = new FileReader(); r.onload = e => {
@@ -350,7 +468,7 @@ function finishConversion(blob, filename) {
 }
 function resetTool() {
     currentFile = null; fileInput.value = ''; popover.classList.remove('open');
-    ['fileRow', 'videoTools', 'progressArea', 'resultArea', 'sizeWarnBox', 'fontWarnBox'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+    ['fileRow', 'videoTools', 'gifTools', 'gifPreviewWrap', 'progressArea', 'resultArea', 'sizeWarnBox', 'fontWarnBox'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
 }
 
 // --- SEKME 2: PDF BİRLEŞTİR & BÖL ---

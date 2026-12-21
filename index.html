@@ -4,15 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FastConvert | All-in-One Converter, PDF, Image &amp; Dev Tools</title>
-    <meta name="description" content="Convert and compress videos for Discord/WhatsApp (10MB/25MB), merge or split PDFs, resize &amp; compress images, format JSON/SQL, Base64, Word Counter, Color Converter &amp; QR codes 100% locally.">
+    <meta name="description" content="Convert and compress videos for Discord/WhatsApp (10MB/25MB), merge or split PDFs, convert Word/PPTX to PDF, resize &amp; compress images, format JSON/SQL, Base64, Word Counter, Color Converter &amp; QR codes 100% locally.">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/">
 
     <!-- Favicon (Ekstra dosya gerektirmez) -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 
     <!-- Open Graph (Discord / WhatsApp / Twitter önizleme) -->
     <meta property="og:title" content="FastConvert — All-in-One Browser Toolset">
-    <meta property="og:description" content="Free, 100% client-side tools: Video compressor (Discord 10MB), PDF Merge/Split, Image Resizer &amp; Compressor, QR Generator, JSON/SQL, Base64 &amp; more.">
+    <meta property="og:description" content="Free, 100% client-side tools: Video compressor (Discord 10MB), PDF Merge/Split, Word/PPTX to PDF, Image Resizer &amp; Compressor, QR Generator, JSON/SQL, Base64 &amp; more.">
     <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/">
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="FastConvert — All-in-One Browser Toolset">
     <meta name="twitter:description" content="Convert, compress, resize &amp; dev tools 100% locally in your browser. Zero uploads.">
@@ -136,6 +138,43 @@
                         <div class="vt-item">
                             <label data-i18n="lblEnd">Trim End (sec)</label>
                             <input type="number" id="trimEnd" min="0" placeholder="Full">
+                        </div>
+                    </div>
+
+                    <!-- GIF Ayarları & Önizleme (target === 'gif' olduğunda açılır) -->
+                    <div class="gif-tools" id="gifTools" style="display:none;">
+                        <div class="gif-grid">
+                            <div class="vt-item">
+                                <label data-i18n="lblGifFps">FPS (Smoothness)</label>
+                                <select id="gifFps">
+                                    <option value="10">10 FPS (Smallest)</option>
+                                    <option value="12">12 FPS</option>
+                                    <option value="15" selected>15 FPS (Recommended)</option>
+                                    <option value="20">20 FPS (Smoother)</option>
+                                </select>
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblGifScale">Width (Resolution)</label>
+                                <select id="gifScale">
+                                    <option value="360">360px (Small)</option>
+                                    <option value="480" selected>480px (Recommended)</option>
+                                    <option value="720">720px (High)</option>
+                                </select>
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblGifColors">Colors / Quality</label>
+                                <select id="gifColors">
+                                    <option value="64">Low (64 colors)</option>
+                                    <option value="128" selected>Medium (128 colors)</option>
+                                    <option value="256">High (256 colors)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <p class="gif-note" data-i18n="gifNote">💡 Tip: Lowering FPS, resolution, and colors reduces smoothness and sharpness, but significantly shrinks file size (MB).</p>
+                        <button type="button" class="btn-secondary full" id="gifPreviewBtn" onclick="previewGifNow()" data-i18n="btnGifPreview">👁️ Generate Preview (First 3s)</button>
+                        <div id="gifPreviewWrap" style="display:none; margin-top:10px; text-align:center;">
+                            <img id="gifPreviewImg" alt="GIF Preview" style="max-width:100%; border-radius:10px; border:1px solid var(--border);">
+                            <div class="mini-status" id="gifPreviewInfo" style="margin-top:6px;"></div>
                         </div>
                     </div>
 
@@ -322,19 +361,22 @@
                 </div>
             </section>
 
-            <!-- Hızlı SEO Linkleri -->
+            <!-- Hızlı SEO Linkleri (Gerçek Ayrı Sayfalar) -->
             <section class="seo-links">
                 <div class="seo-grid">
                     <a href="mp4-to-webm.html">MP4 → WEBM</a>
                     <a href="webm-to-mp4.html">WEBM → MP4</a>
-                    <a href="#tab-convert" onclick="return openToolSection('tab-convert', 0, 'tab-convert')">Discord 10MB Video</a>
-                    <a href="#tab-pdf" onclick="return openToolSection('tab-pdf', 1, 'tab-pdf')">PDF Merge / Split</a>
-                    <a href="#tab-resize" onclick="return openToolSection('tab-resize', 2, 'imgCompressCard')">Image Compressor</a>
-                    <a href="#tab-resize" onclick="return openToolSection('tab-resize', 2, 'tab-resize')">YouTube Resize</a>
+                    <a href="mp4-to-gif.html">MP4 → GIF</a>
+                    <a href="discord-video-sikistirma.html">Discord 10MB Video</a>
+                    <a href="pdf-birlestirme.html">PDF Merge / Split</a>
+                    <a href="word-to-pdf.html">Word → PDF</a>
+                    <a href="pptx-to-pdf.html">PPTX → PDF</a>
+                    <a href="resim-sikistirma.html">Image Compressor</a>
+                    <a href="gorsel-boyutlandirici.html">YouTube Resize</a>
+                    <a href="kelime-sayaci.html">Word Counter</a>
+                    <a href="qr-kod-olusturucu.html">QR Generator</a>
                     <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'devCodeInput')">JSON / Base64</a>
-                    <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'wcInput')">Word Counter</a>
                     <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'colorCard')">Color Picker</a>
-                    <a href="#tab-dev" onclick="return openToolSection('tab-dev', 3, 'qrText')">QR Generator</a>
                 </div>
             </section>
 

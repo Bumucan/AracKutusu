@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kelime Sayacı, Karakter Hesaplama ve Harf Çevirici | FastConvert</title>
+    <meta name="description" content="Metninizdeki kelime, karakter, satır sayısını ve tahmini okuma süresini anında hesaplayın. Büyük/küçük harf çevirici dahil ücretsiz online araç.">
+    <meta name="keywords" content="kelime sayacı, karakter sayacı, harf sayacı, büyük küçük harf çevirici, word counter, okuma süresi hesaplama, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/kelime-sayaci.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <meta property="og:title" content="Kelime, Karakter ve Satır Sayacı | FastConvert">
+    <meta property="og:description" content="Anlık kelime/karakter sayımı, okuma süresi ve büyük-küçük harf dönüştürme aracı.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/kelime-sayaci.html">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert Kelime ve Karakter Sayacı",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/kelime-sayaci.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "description": "Metinlerde anlık kelime, karakter, satır sayısı ve okuma süresi hesaplayan ücretsiz araç."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-default-src="" data-default-target="">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 EN</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 %100 Tarayıcı İçi</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Tamamen Ücretsiz</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">Ücretsiz <span class="gradient-text">Kelime &amp; Karakter Sayacı</span></h1>
+                <p id="pageSub">Metnini yapıştır; kelime, karakter, satır sayısı ve okuma süresini anında gör.</p>
+            </section>
+
+            <section id="tab-dev" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="sub-card" id="wordCounterCard">
+                        <h3 data-i18n="wcTitle">📝 Kelime, Karakter &amp; Harf Çevirici</h3>
+                        <p class="helper-text" data-i18n="wcDesc">Metni yapıştır; kelime, karakter, satır ve okuma süresini anında gör.</p>
+                        <textarea id="wcInput" rows="7" class="styled-input" placeholder="Metninizi buraya yazın veya yapıştırın..." oninput="updateWordCount()"></textarea>
+                        <div class="preset-row" style="margin-top:8px;">
+                            <button type="button" class="preset-btn" onclick="transformCase('upper')">BÜYÜK HARF</button>
+                            <button type="button" class="preset-btn" onclick="transformCase('lower')">küçük harf</button>
+                            <button type="button" class="preset-btn" onclick="transformCase('title')">Başlık Düzeni</button>
+                            <button type="button" class="preset-btn" onclick="copyWcText()">📋 Kopyala</button>
+                        </div>
+                        <div class="mini-status" id="wcStats">Kelime: 0 | Karakter: 0 | Satır: 0 | Okuma: ~0 dk</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">Tüm Araçlar</a>
+                    <a href="qr-kod-olusturucu.html">QR Oluşturucu</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                    <a href="resim-sikistirma.html">Resim Sıkıştırma</a>
+                    <a href="discord-video-sikistirma.html">Discord 10MB Video</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

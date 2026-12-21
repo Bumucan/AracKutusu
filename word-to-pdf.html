@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word to PDF (DOCX → PDF Çevirici, Ücretsiz &amp; Güvenli) | FastConvert</title>
+    <meta name="description" content="Word (.docx) belgelerinizi ücretsiz, hızlı ve güvenli şekilde PDF'e dönüştürün. Dosyalarınız sunucuya yüklenmez, %100 tarayıcı içinde işlenir.">
+    <meta name="keywords" content="word to pdf, docx to pdf, word pdf çevirme, word pdf yapma, ücretsiz word pdf çevirici, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/word-to-pdf.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <meta property="og:title" content="Ücretsiz Word to PDF (DOCX → PDF) Çevirici | FastConvert">
+    <meta property="og:description" content="DOCX belgelerinizi sunucuya yüklemeden doğrudan tarayıcınızda PDF'e çevirin. %100 gizli ve ücretsiz.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/word-to-pdf.html">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert Word to PDF",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/word-to-pdf.html",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "description": "Word (DOCX) dosyalarını tarayıcı içinde PDF formatına dönüştüren ücretsiz araç."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body data-default-src="docx" data-default-target="pdf">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 EN</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 %100 Tarayıcı İçi</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Tamamen Ücretsiz</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">Word to <span class="gradient-text">PDF Çevirici</span></h1>
+                <p id="pageSub">Word (.docx) belgelerini sunucuya yüklemeden doğrudan tarayıcında PDF, TXT veya HTML formatına dönüştür.</p>
+            </section>
+
+            <section id="tab-convert" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+                        <input type="file" id="fileInput" accept=".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+                        <div class="drop-circle">📝</div>
+                        <h2 data-i18n="dropTitle">Word (.docx) dosyanı buraya sürükle veya seç</h2>
+                        <p data-i18n="dropSub">DOCX → PDF, TXT, HTML — %100 tarayıcı içi dönüştürme</p>
+                        <button type="button" class="btn-browse" data-i18n="btnBrowse">Dosya Seç</button>
+                    </div>
+
+                    <div class="warn-box" id="sizeWarnBox" style="display:none;"></div>
+                    <div class="warn-box" id="fontWarnBox" style="display:none;"></div>
+
+                    <div class="file-row" id="fileRow" style="display:none;">
+                        <div class="file-meta">
+                            <div class="file-badge" id="srcExtBadge">DOCX</div>
+                            <div class="file-details">
+                                <div class="file-name" id="fileName">belge.docx</div>
+                                <div class="file-size" id="fileSize">0.00 MB</div>
+                            </div>
+                        </div>
+
+                        <div class="convert-actions">
+                            <span class="convert-label" data-i18n="targetLabel">Hedef:</span>
+                            <div class="picker-wrapper" id="pickerWrapper">
+                                <button type="button" class="picker-trigger" id="pickerTrigger" onclick="toggleFormatMenu(event)">
+                                    <span id="selectedFormatLabel">PDF</span><span class="chevron">▾</span>
+                                </button>
+                                <div class="format-popover" id="formatPopover">
+                                    <div class="popover-search">
+                                        <input type="text" id="formatSearch" placeholder="🔍 Format ara..." oninput="filterFormats()">
+                                    </div>
+                                    <div class="popover-body">
+                                        <div class="popover-cats" id="popoverCats"></div>
+                                        <div class="popover-grid" id="popoverGrid"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-convert" id="convertBtn" onclick="startConversion()" data-i18n="btnConvert">🔄 Dönüştür</button>
+                            <button type="button" class="btn-icon-close" onclick="resetTool()">✕</button>
+                        </div>
+                    </div>
+
+                    <div class="progress-wrap" id="progressArea" style="display:none;">
+                        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+                        <div class="status-line"><span id="statusText">Hazırlanıyor...</span><span id="statusPct">0%</span></div>
+                    </div>
+
+                    <div class="result-wrap" id="resultArea" style="display:none;">
+                        <div class="result-info"><span class="success-dot">✓</span><span id="doneText" data-i18n="doneMsg">Dönüştürme tamamlandı!</span></div>
+                        <div class="result-buttons">
+                            <a id="downloadLink" class="btn-download" download data-i18n="btnDownload">⬇️ İndir</a>
+                            <button type="button" class="btn-share" onclick="shareSite()" data-i18n="btnShare">🔗 Paylaş</button>
+                            <button type="button" class="btn-secondary" onclick="resetTool()" data-i18n="btnNew">Yeni Dosya</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">Tüm Araçlar</a>
+                    <a href="pptx-to-pdf.html">PPTX → PDF</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                    <a href="mp4-to-gif.html">MP4 → GIF</a>
+                    <a href="resim-sikistirma.html">Resim Sıkıştırma</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>

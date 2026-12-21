@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Görsel Boyutlandırma (YouTube, Instagram, Özel Piksel) | FastConvert</title>
+    <meta name="description" content="Resimlerinizi YouTube küçük resim (1280x720), YouTube banner, Instagram gönderi veya özel piksel ölçülerine göre ücretsiz boyutlandırın.">
+    <meta name="keywords" content="görsel boyutlandırma, resim boyutlandırma, youtube thumbnail boyutlandırma, instagram boyut ayarlama, image resizer, fastconvert">
+    <link rel="canonical" href="https://fastconvert.fastconvert-app.workers.dev/gorsel-boyutlandirici.html">
+
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+    <meta property="og:title" content="Ücretsiz Görsel Boyutlandırıcı ve Hazır Şablonlar | FastConvert">
+    <meta property="og:description" content="YouTube, Instagram, Avatar ve özel piksel boyutları için hızlı, tarayıcı içi resim boyutlandırma.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://fastconvert.fastconvert-app.workers.dev/gorsel-boyutlandirici.html">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "FastConvert Görsel Boyutlandırıcı",
+      "url": "https://fastconvert.fastconvert-app.workers.dev/gorsel-boyutlandirici.html",
+      "applicationCategory": "MultimediaApplication",
+      "operatingSystem": "All",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TRY" },
+      "description": "Sosyal medya şablonları ve özel piksel değerleriyle ücretsiz görsel boyutlandırma aracı."
+    }
+    </script>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-default-src="" data-default-target="">
+    <div class="bg-glow"></div>
+
+    <header class="navbar">
+        <div class="nav-inner">
+            <a href="index.html" class="logo">
+                <span class="logo-icon">⚡</span>
+                <span class="logo-text">Fast<span>Convert</span></span>
+            </a>
+            <div class="nav-right">
+                <button type="button" class="lang-btn" id="langToggle" onclick="toggleLang()">🌐 EN</button>
+                <span class="pill-badge" data-i18n="badgePrivate">🔒 %100 Tarayıcı İçi</span>
+                <span class="pill-badge accent" data-i18n="badgeFree">Tamamen Ücretsiz</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="page-layout">
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+
+        <main class="main-col">
+            <section class="hero-compact">
+                <h1 id="pageHeading">Ücretsiz <span class="gradient-text">Görsel Boyutlandırıcı</span></h1>
+                <p id="pageSub">YouTube, Instagram veya özel piksel ölçüleriyle görsellerini saniyeler içinde boyutlandır.</p>
+            </section>
+
+            <section id="tab-resize" class="tab-panel active">
+                <div class="converter-shell">
+                    <div class="sub-card">
+                        <h3 data-i18n="resizeTitle">🖼️ Görsel Boyutlandırıcı &amp; Hazır Şablonlar</h3>
+                        <p class="helper-text" data-i18n="resizeDesc">Resmi seç, YouTube/Instagram/Avatar şablonuna tıkla veya özel piksel gir.</p>
+                        <input type="file" id="resizeInput" accept="image/*" class="styled-input" style="margin-bottom:12px;">
+
+                        <div class="preset-row">
+                            <button type="button" class="preset-btn" onclick="applyPreset(1280,720)">📺 YouTube Thumbnail (1280×720)</button>
+                            <button type="button" class="preset-btn" onclick="applyPreset(2560,1440)">🎨 YouTube Banner (2560×1440)</button>
+                            <button type="button" class="preset-btn" onclick="applyPreset(1080,1080)">📸 Instagram Post (1080×1080)</button>
+                            <button type="button" class="preset-btn" onclick="applyPreset(512,512)">👤 1:1 Avatar (512×512)</button>
+                        </div>
+
+                        <div class="video-tools" style="display:grid; margin-top:12px;">
+                            <div class="vt-item">
+                                <label data-i18n="lblWidth">Genişlik (px)</label>
+                                <input type="number" id="resizeW" value="1280" min="16">
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblHeight">Yükseklik (px)</label>
+                                <input type="number" id="resizeH" value="720" min="16">
+                            </div>
+                            <div class="vt-item">
+                                <label data-i18n="lblFormat">Çıktı Formatı</label>
+                                <select id="resizeFmt">
+                                    <option value="image/png">PNG</option>
+                                    <option value="image/jpeg">JPG</option>
+                                    <option value="image/webp">WEBP</option>
+                                </select>
+                            </div>
+                            <div class="vt-item" style="display:flex; align-items:end;">
+                                <button type="button" class="btn-convert full" onclick="resizeImageNow()" data-i18n="btnResizeGo">Boyutlandır ve İndir</button>
+                            </div>
+                        </div>
+                        <div class="mini-status" id="resizeStatus"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="seo-links">
+                <div class="seo-grid">
+                    <a href="index.html">Tüm Araçlar</a>
+                    <a href="resim-sikistirma.html">Resim Sıkıştırma</a>
+                    <a href="pdf-birlestirme.html">PDF Birleştir / Böl</a>
+                    <a href="mp4-to-gif.html">MP4 → GIF</a>
+                    <a href="qr-kod-olusturucu.html">QR Oluşturucu</a>
+                </div>
+            </section>
+
+            <div class="ad-slot">Ad Space (728 × 90) — Google AdSense / Sponsor</div>
+        </main>
+
+        <aside class="side-ad">
+            <div class="ad-sky">Ad Space<br>160 × 600<br><small>AdSense / Sponsor</small></div>
+        </aside>
+    </div>
+
+    <footer>
+        <p data-i18n="footerText">© 2026 FastConvert — Tüm hakları saklıdır.</p>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
